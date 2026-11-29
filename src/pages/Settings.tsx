@@ -16,9 +16,11 @@ import { SESSION_MINUTES } from '../logic/generator';
 import { AccountCard } from '../components/AccountCard';
 import { useAccount } from '../sync';
 import { cloudAvailable } from '../sync/config';
-import { BoxIcon, CameraIcon, SparkIcon, CheckIcon, ChevronLeft, CloudIcon, PaletteIcon, DumbbellIcon, PlateIcon, TimerIcon, TrendIcon, UserIcon } from '../components/Icons';
+import { BoxIcon, PhoneIcon, CameraIcon, SparkIcon, CheckIcon, ChevronLeft, CloudIcon, PaletteIcon, DumbbellIcon, PlateIcon, TimerIcon, TrendIcon, UserIcon } from '../components/Icons';
 import { THEMES, themeOf } from '../theme';
 import { GeminiKeyCard } from '../components/GeminiKeyCard';
+import { AppUpdateCard } from '../components/UpdateBar';
+import { hasUpdate, isAndroidApp, useAppUpdate } from '../appUpdate';
 import { geminiKey } from '../logic/gemini';
 import { AVATARS, AvatarFace, hasArt } from '../components/Avatar';
 import { PhotoCrop } from '../components/PhotoCrop';
@@ -162,6 +164,7 @@ const SECTIONS = [
   { key: 'ai', icon: <SparkIcon />, group: 'Training', title: 'AI coach', blurb: 'Free Gemini key for coach notes, smarter weights and more' },
   { key: 'theme', icon: <PaletteIcon />, group: 'Appearance', title: 'Theme', blurb: 'Colours for the whole app' },
   { key: 'data', icon: <BoxIcon />, group: 'Data', title: 'Backup and data', blurb: 'Export, import and spreadsheet' },
+  { key: 'app', icon: <PhoneIcon />, group: 'Data', title: 'App update', blurb: 'Check for a new version of the Android app' },
 ];
 
 export function SettingsPage() {
@@ -171,6 +174,7 @@ export function SettingsPage() {
   const { byId } = useExercises();
   const [msg, setMsg] = useState('');
   const account = useAccount();
+  const update = useAppUpdate();
 
   const setUnits = (units: Units) => {
     if (units === s.units) return;
@@ -228,11 +232,11 @@ export function SettingsPage() {
           <section key={g}>
             <h2 className="section-label" style={{ marginBottom: 8 }}>{g}</h2>
             <ul className="group-list settings-list">
-              {SECTIONS.filter((x) => x.group === g && (x.key !== 'account' || cloudAvailable)).map((x) => (
+              {SECTIONS.filter((x) => x.group === g && (x.key !== 'account' || cloudAvailable) && (x.key !== 'app' || isAndroidApp())).map((x) => (
                 <li key={x.key}>
                   <Link className="list-item" to={`/settings/${x.key}`}>
                     <span className="ico" aria-hidden>{x.icon}</span>
-                    <span><strong>{x.title}</strong><small className="muted">{x.key === 'account' && account.signedIn ? `Syncing as ${account.email}` : x.key === 'theme' ? themeOf(s.theme).name : x.key === 'ai' && geminiKey() ? 'On: coach notes, tuned weights, check-ins' : x.key === 'data' && s.lastBackupAt ? `Last backup ${fmtDate(s.lastBackupAt)}` : x.blurb}</small></span>
+                    <span><strong>{x.title}</strong><small className="muted">{x.key === 'account' && account.signedIn ? `Syncing as ${account.email}` : x.key === 'theme' ? themeOf(s.theme).name : x.key === 'ai' && geminiKey() ? 'On: coach notes, tuned weights, check-ins' : x.key === 'app' && hasUpdate(update) ? 'A new version is ready' : x.key === 'data' && s.lastBackupAt ? `Last backup ${fmtDate(s.lastBackupAt)}` : x.blurb}</small></span>
                   </Link>
                 </li>
               ))}
@@ -417,6 +421,7 @@ export function SettingsPage() {
       {section.key === 'plates' && <PlateCalculator key={s.units} units={s.units} />}
       {section.key === 'account' && <AccountCard />}
       {section.key === 'ai' && <GeminiKeyCard />}
+      {section.key === 'app' && <AppUpdateCard />}
       {section.key === 'theme' && <ThemePicker current={themeOf(s.theme).id} />}
       {section.key === 'data' && (
         <>

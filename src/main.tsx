@@ -5,6 +5,7 @@ import { initDb } from './db';
 import { startSync } from './sync';
 import { watchTheme } from './theme';
 import { listenForInstall } from './install';
+import { startUpdateChecks } from './appUpdate';
 import { registerSW } from 'virtual:pwa-register';
 import './styles.css';
 
@@ -21,6 +22,7 @@ registerSW({
 });
 
 listenForInstall();
+startUpdateChecks();
 
 initDb().finally(() => {
   startSync();
