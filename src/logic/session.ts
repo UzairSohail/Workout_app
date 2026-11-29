@@ -10,6 +10,7 @@ import { deloadActive, deloadExercise } from './deload';
 import { startingWeight } from './startWeight';
 import { wantsWarmup, warmupSets } from './warmup';
 import { fitDay, sessionSize } from './generator';
+import { pairSupersets } from './supersets';
 
 /** Previous sessions of one exercise, most recent first. */
 export function historyFor(exerciseId: string, finished: Workout[], excludeId?: string): LoggedExercise[] {
@@ -173,15 +174,18 @@ export async function startWorkout(
       `New for the next few weeks: replaces ${byId.get(r.from)?.name ?? r.from} after 5 weeks, same muscle area`]));
     // If the last workout of this kind missed part of a muscle, do that part first (or add it) today.
     const last = settings.catchUp === false || opts.generated ? undefined : lastSimilar(day.exercises, finished);
-    const planned: CatchUpExercise[] = last
+    const caughtUp: CatchUpExercise[] = last
       ? applyCatchUp(day.exercises, missedTargets(day.exercises, last), last.name, available)
       : day.exercises;
+    // Accessories go in supersets; heavy lifts stay straight sets. Built-in programs keep their own layout.
+    const planned = settings.autoSupersets !== false && !opts.program?.builtIn ? pairSupersets(caughtUp) : caughtUp;
     exercises = planned.map((p) => {
       const le = p.scheme && state
         ? schemeExercise(p as PlannedExercise & { scheme: SchemeKind }, state, finished, byId, settings)
         : newLoggedExercise(p.exerciseId, p.sets, p.repMin, p.repMax, p.rest, finished, byId, settings, p.mode ?? modeFor(p.exerciseId));
       const focus = [opts.notes?.get(p.exerciseId), rotatedNote.get(p.exerciseId), p.catchUpNote, addedNote.has(p.exerciseId) ? 'Added to fill your session' : undefined].filter(Boolean).join(' · ');
-      return focus ? { ...le, focus } : le;
+      const out = p.supersetWithNext ? { ...le, supersetWithNext: true } : le;
+      return focus ? { ...out, focus } : out;
     });
   } else if (opts.copyOf) {
     name = opts.copyOf.name;

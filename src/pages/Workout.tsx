@@ -357,6 +357,7 @@ export function WorkoutPage() {
               onClick={() => setOpen(true)} aria-label={`Open ${exerciseName(byId, le.exerciseId)}`}>
               <ExerciseImage exercise={ex} />
               <span className="grow">
+                {rowSuperset && !w.exercises[ei - 1]?.supersetWithNext && <span className="superset-tag">Superset · back to back</span>}
                 <strong>{exerciseName(byId, le.exerciseId)}</strong>
                 <small className="muted">{le.scheme ? SCHEME_LABEL[le.scheme] : `${le.sets.filter((x) => x.type !== 'warmup').length} × ${fmtReps(le.repMin, le.repMax)}${le.mode === 'time' ? ' sec' : ''}${le.perSide ? ' per side' : ''}`}</small>
                 {exerciseParts(ex).main.length > 0 && <small className="ex-row-parts">{exerciseParts(ex).main.join(' · ')}</small>}
