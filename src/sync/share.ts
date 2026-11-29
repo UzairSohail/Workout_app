@@ -158,8 +158,65 @@ async function applyWorkout(code: string, plan: SharedPlan): Promise<Workout> {
     await db.savedWorkouts.put(saved);
     for (const e of exercises) if (!(await db.customExercises.get(e.id))) await db.customExercises.put(e);
   });
-  remember(code, plan.version, '');
+  remember(SAVED + code, plan.version, '');
   return saved;
+}
+
+/** State key for a partner's workout waiting in Saved workouts (the started copy uses the bare code). */
+const SAVED = 'saved:';
+
+/**
+ * Links a workout just started from a partner's saved workout to the shared one, so changes either of you
+ * make (swaps, added, removed or reordered exercises, set counts) reach the other. Logged weights and reps never travel.
+ */
+export function linkWorkout(w: Workout, code: string) {
+  setSharedWorkouts({ ...sharedWorkouts(), [w.id]: code });
+  remember(code, readState()[SAVED + code]?.seen ?? '', workoutHash(w));
+}
+
+/** True while a linked shared workout is in progress on this phone, so sync checks for changes more often. */
+export function hasLinkedWorkout() {
+  return Object.keys(sharedWorkouts()).length > 0;
+}
+
+/**
+ * Brings the partner's version of a shared workout into the one in progress here, keeping everything logged:
+ * exercises in both keep their sets (more sets are added or untouched ones removed to match), new ones arrive
+ * empty, and ones the partner removed go unless sets were already done on them.
+ */
+export function mergeWorkout(local: Workout, t: { name: string; exercises: LoggedExercise[] }): Workout {
+  const pool = [...local.exercises];
+  const take = (id: string) => {
+    const i = pool.findIndex((e) => e.exerciseId === id);
+    return i < 0 ? undefined : pool.splice(i, 1)[0];
+  };
+  const exercises: LoggedExercise[] = t.exercises.map((r) => {
+    const mine = take(r.exerciseId);
+    if (!mine) return structuredClone(r);
+    const warm = mine.sets.filter((s) => s.type === 'warmup');
+    let work = mine.sets.filter((s) => s.type !== 'warmup');
+    const want = r.sets.length;
+    while (work.length < want) {
+      const last = work[work.length - 1];
+      work.push({ weight: last?.weight ?? null, reps: null, type: 'working', done: false, ...(last?.target ? { target: last.target } : {}) });
+    }
+    if (work.length > want) {
+      const keep = Math.max(want, work.filter((s) => s.done).length);
+      const extra = work.length - keep;
+      // Drop untouched sets from the end.
+      for (let i = work.length - 1, n = extra; i >= 0 && n > 0; i--) if (!work[i].done) { work.splice(i, 1); n--; }
+    }
+    const { supersetWithNext: _s, mode: _m, ...rest } = mine;
+    return {
+      ...rest, repMin: r.repMin, repMax: r.repMax, rest: r.rest,
+      ...(r.mode ? { mode: r.mode } : {}),
+      ...(r.supersetWithNext ? { supersetWithNext: true } : {}),
+      sets: [...warm, ...work],
+    };
+  });
+  // Keep logged work on exercises the partner took out.
+  for (const e of pool) if (e.sets.some((s) => s.done)) exercises.push(e);
+  return { ...local, exercises };
 }
 
 /** Writes the cloud's version of the plan into this phone's copy, with any custom exercises it uses. */
@@ -209,12 +266,13 @@ export async function joinShared(remote: ShareRemote, uid: string, typed: string
   if (code.length !== 8) throw new Error('The code has 8 letters and numbers, like ABCD-2345.');
   let plan = await remote.get(code);
   if (!plan) throw new Error('Nothing is shared with that code. Check it with your partner.');
-  if (plan.kind === 'workout') return { kind: 'workout', workout: await applyWorkout(code, plan) };
   if (!plan.members.includes(uid)) {
-    if (plan.members.length >= MAX_MEMBERS) throw new Error('That split is already shared with the most people it can be.');
+    if (plan.members.length >= MAX_MEMBERS) throw new Error('That is already shared with the most people it can be.');
     await remote.join(code);
     plan = (await remote.get(code)) ?? plan;
   }
+  // Joining makes you a member, so your changes to the workout go back to your partner too.
+  if (plan.kind === 'workout') return { kind: 'workout', workout: await applyWorkout(code, plan) };
   const mine = (await db.programs.toArray()).find((p) => p.shareCode === code);
   const program = await applyPlan(code, plan, mine?.id);
   await updateSettings({ activeProgramId: program.id, nextDayIndex: 0 });
@@ -261,23 +319,33 @@ export async function syncShared(remote: ShareRemote, uid: string) {
     }
   }
 
-  // A workout this person shared and is still doing: send edits (added, removed or reordered exercises, set counts).
-  const mine = sharedWorkouts();
-  for (const [id, code] of Object.entries(mine)) {
+  // Shared workouts in progress here: the partner's changes come in, this phone's go out. Logs stay on each phone.
+  const linked = sharedWorkouts();
+  for (const [id, code] of Object.entries(linked)) {
     const w = await db.workouts.get(id);
-    if (!w || w.finishedAt) {
-      // Done or discarded: stop following it (the partner keeps their copy).
-      delete mine[id];
-      setSharedWorkouts(mine);
+    const plan = w && !w.finishedAt ? await remote.get(code) : null;
+    if (!w || w.finishedAt || !plan) {
+      // Finished, discarded or no longer shared: stop following it (each phone keeps what it has).
+      delete linked[id];
+      setSharedWorkouts(linked);
       continue;
     }
+    if (!plan.members.includes(uid)) {
+      // Joined before workouts were two-way: join now so this phone's changes can go back.
+      if (plan.members.length >= MAX_MEMBERS) continue;
+      await remote.join(code);
+    }
     const st = readState()[code];
-    if (!st || st.hash === workoutHash(w)) continue;
-    const plan = await remote.get(code);
-    if (!plan || plan.owner !== uid) continue;
-    await remote.update(code, await workoutPayload(w));
-    const after = await remote.get(code);
-    remember(code, after?.version ?? st.seen, workoutHash(w));
+    if (st && st.seen !== plan.version) {
+      const merged = mergeWorkout(w, JSON.parse(plan.program));
+      for (const e of JSON.parse(plan.exercises || '[]') as Exercise[]) if (!(await db.customExercises.get(e.id))) await db.customExercises.put(e);
+      await db.workouts.put(merged);
+      remember(code, plan.version, workoutHash(merged));
+    } else if (!st || st.hash !== workoutHash(w)) {
+      await remote.update(code, await workoutPayload(w));
+      const after = await remote.get(code);
+      remember(code, after?.version ?? plan.version, workoutHash(w));
+    }
   }
 
   // A partner's workout waiting in Saved workouts: take their latest version.
@@ -285,8 +353,8 @@ export async function syncShared(remote: ShareRemote, uid: string) {
     const plan = await remote.get(t.shareCode!);
     if (!plan) {
       await db.savedWorkouts.put({ ...t, shareCode: undefined });
-      forget(t.shareCode!);
-    } else if (plan.version !== readState()[t.shareCode!]?.seen) {
+      forget(SAVED + t.shareCode!);
+    } else if (plan.version !== readState()[SAVED + t.shareCode!]?.seen) {
       await applyWorkout(t.shareCode!, plan);
     }
   }

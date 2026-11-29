@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { cloudAvailable } from './config';
-import { joinShared, shareProgram, shareWorkout, stopSharing, syncShared, type Joined } from './share';
+import { hasLinkedWorkout, joinShared, shareProgram, shareWorkout, stopSharing, syncShared, type Joined } from './share';
 import { clearSyncState, getSyncState, isSyncing, pendingCount, setSyncState, subscribe, syncNow, trackChanges } from './engine';
 
 type Fb = typeof import('./firebase');
@@ -42,6 +42,10 @@ export function startSync() {
     else if (pendingCount()) run();
   });
   window.addEventListener('online', () => soon(0));
+  // While a workout shared with a partner is in progress, check for their changes every 15 seconds.
+  setInterval(() => {
+    if (getSyncState().uid && document.visibilityState === 'visible' && hasLinkedWorkout() && !isSyncing()) run();
+  }, 15000);
   if (!getSyncState().uid) return;
   loadFb().then((f) => {
     f.onAuthStateChanged(f.auth, (user) => {

@@ -12,7 +12,7 @@ const mem = new Map<string, string>();
 };
 
 const { db, initDb, getSettings } = await import('../db');
-const { cleanCode, joinProgram, joinShared, shareProgram, shareWorkout, stopSharing, syncShared, showCode } = await import('./share');
+const { cleanCode, joinProgram, joinShared, linkWorkout, shareProgram, shareWorkout, stopSharing, syncShared, showCode } = await import('./share');
 import type { ShareRemote, SharedPlan } from './share';
 import type { Program } from '../types';
 
@@ -187,7 +187,7 @@ describe('shared splits', () => {
     expect(saved.name).toBe('Push');
     expect(saved.exercises[0].sets).toHaveLength(2);
     expect(saved.exercises[0].sets.every((s) => s.weight === null && s.reps === null && !s.done)).toBe(true);
-    expect(cloud.docs.get(code)!.members).toEqual(['a']); // a workout is only read, never joined
+    expect(cloud.docs.get(code)!.members).toEqual(['a', 'b']); // joined, so her edits can go back
 
     // Nacho adds an exercise mid-workout; sync sends it and her saved copy updates.
     await use('nacho');
@@ -203,5 +203,64 @@ describe('shared splits', () => {
 
     // A split code is still refused by the split-only join.
     await expect(joinProgram(cloud.as('b'), 'b', code)).rejects.toThrow(/single workout/);
+  });
+
+  it('a started shared workout stays linked: swaps and removals sync both ways, logs stay put', async () => {
+    const cloud = fakeCloud();
+    const done = (weight: number) => ({ weight, reps: 8, type: 'working' as const, done: true });
+    const todo = () => ({ weight: null, reps: null, type: 'working' as const, done: false });
+    await db.workouts.put({
+      id: 'n1', name: 'Push', startedAt: 1, exercises: [
+        { exerciseId: 'bench', repMin: 6, repMax: 10, rest: 120, sets: [done(80), todo(), todo()] },
+        { exerciseId: 'fly', repMin: 10, repMax: 15, rest: 60, sets: [todo(), todo()] },
+        { exerciseId: 'dips', repMin: 8, repMax: 12, rest: 90, sets: [todo(), todo()] },
+      ],
+    } as never);
+    const code = await shareWorkout(cloud.as('a'), 'n1');
+
+    // Wife joins and starts it: her own workout, with her own weight logged on bench.
+    await use('wife');
+    await joinShared(cloud.as('b'), 'b', code);
+    const saved = (await db.savedWorkouts.toArray())[0];
+    const hers = { ...structuredClone(saved), id: 'w1', shareCode: undefined, startedAt: 2 };
+    hers.exercises[0].sets[0] = done(40);
+    await db.workouts.put(hers);
+    linkWorkout(hers, code);
+    await syncShared(cloud.as('b'), 'b'); // nothing changed in the plan: nothing is sent
+    expect(JSON.parse(cloud.docs.get(code)!.program).exercises[0].sets[0].weight).toBeNull();
+
+    // Nacho swaps fly for cable crossover and adds a set to bench.
+    await use('nacho');
+    const n = (await db.workouts.get('n1'))!;
+    n.exercises[1] = { exerciseId: 'crossover', repMin: 10, repMax: 15, rest: 60, sets: [todo(), todo()] };
+    n.exercises[0].sets.push(todo());
+    await db.workouts.put(n);
+    await syncShared(cloud.as('a'), 'a');
+
+    await use('wife');
+    await syncShared(cloud.as('b'), 'b');
+    let w = (await db.workouts.get('w1'))!;
+    expect(w.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover', 'dips']);
+    expect(w.exercises[0].sets).toHaveLength(4);
+    expect(w.exercises[0].sets[0].weight).toBe(40); // her log is untouched
+
+    // She removes dips; Nacho's workout loses it too (he hadn't done any sets on it), his bench log stays.
+    w.exercises.splice(2, 1);
+    await db.workouts.put(w);
+    await syncShared(cloud.as('b'), 'b');
+    await use('nacho');
+    await syncShared(cloud.as('a'), 'a');
+    const mine = (await db.workouts.get('n1'))!;
+    expect(mine.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover']);
+    expect(mine.exercises[0].sets[0].weight).toBe(80);
+
+    // Nothing bounces back: another sync on each side sends nothing new.
+    const v = cloud.docs.get(code)!.version;
+    await syncShared(cloud.as('a'), 'a');
+    await use('wife');
+    await syncShared(cloud.as('b'), 'b');
+    expect(cloud.docs.get(code)!.version).toBe(v);
+    w = (await db.workouts.get('w1'))!;
+    expect(w.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover']);
   });
 });
