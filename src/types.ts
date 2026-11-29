@@ -36,6 +36,8 @@ export interface Settings {
   warmups?: boolean;
   /** Put areas the last similar workout missed first, adding an exercise if needed. Defaults to on. */
   catchUp?: boolean;
+  /** Pair isolation accessories of generated and custom split days into supersets. Defaults to on. */
+  autoSupersets?: boolean;
   /** Swap accessories done for about 5 weeks straight for one that trains the same area. Defaults to on. */
   rotate?: boolean;
   /** How big a split's workouts are: as planned (default), a set number of exercises, or a length in minutes. */
@@ -94,6 +96,8 @@ export interface PlannedExercise {
   scheme?: SchemeKind;
   /** 'time' = sets are held for seconds (repMin/repMax are seconds). Absent = the exercise's usual way. */
   mode?: LogMode;
+  /** Done back to back with the next exercise; rest only after the last one. */
+  supersetWithNext?: boolean;
 }
 
 export interface LiftState {

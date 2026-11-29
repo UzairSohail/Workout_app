@@ -626,6 +626,7 @@ a.list-item::after, button.list-item::after {
 .ex-row.complete .ex-count { color: var(--accent-2); font-weight: 600; }
 .ex-row.superset-start, .ex-row.superset-cont { box-shadow: inset 3px 0 0 var(--accent); border-radius: 4px 18px 18px 4px; }
 .ex-row.superset-cont { margin-top: -6px; }
+.ex-row .superset-tag { display: block; margin-bottom: 2px; }
 .collapse-btn { padding: 4px 8px; min-height: 0; font-size: 0.85rem; color: var(--muted); }
 .options-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .splits .card { cursor: pointer; }

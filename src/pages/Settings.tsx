@@ -375,6 +375,13 @@ export function SettingsPage() {
               </span>
             </label>
             <label className="toggle big">
+              <input type="checkbox" checked={s.autoSupersets !== false} onChange={(e) => updateSettings({ autoSupersets: e.target.checked })} />
+              <span>
+                <strong>Supersets for accessories</strong>
+                <small className="muted">Pairs small exercises on opposing muscles, like curls with pushdowns, back to back with one rest. Big lifts stay as normal sets.</small>
+              </span>
+            </label>
+            <label className="toggle big">
               <input type="checkbox" checked={s.rotate !== false} onChange={(e) => updateSettings({ rotate: e.target.checked })} />
               <span>
                 <strong>Rotate accessories</strong>
