@@ -44,6 +44,10 @@ jobs:
         with:
           tag_name: android-latest
           name: Android app
-          body: Download Workout.apk on your Android phone and open it to install. New builds install over the old one and keep your data.
+          # The app reads "Build N" here to tell whether a newer APK is out (src/appUpdate.ts).
+          body: |
+            Download Workout.apk on your Android phone and open it to install. New builds install over the old one and keep your data.
+
+            Build ${{ github.run_number }}
           files: Workout.apk
           make_latest: true
