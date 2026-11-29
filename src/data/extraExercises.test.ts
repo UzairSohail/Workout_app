@@ -118,9 +118,10 @@ describe('extra exercises', () => {
     const ids = new Set(all.map((e) => e.id));
     for (const mv of MOVES) expect(ids.has(mv.id), mv.id).toBe(true);
   });
-  it('find the crunch machines by gym names', () => {
+  it('find the crunch and scrunch machines by gym names', () => {
     const names = (q: string) => filterExercises(all, q, '', '', false).map((e) => e.name);
-    expect(names('scrunch machine')).toContain('Machine Ab Crunch');
+    expect(names('scrunch machine')).toContain('Glide Board Knee Tuck');
+    expect(names('scrunch machine pike')).toContain('Glide Board Pike');
     expect(names('ab machine')).toContain('Machine Ab Crunch');
     expect(names('oblique crunch machine')).toContain('Machine Oblique Crunch');
     expect(names('lower ab machine')).toContain('Machine Reverse Crunch');

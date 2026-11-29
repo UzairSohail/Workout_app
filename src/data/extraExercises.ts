@@ -659,6 +659,26 @@ const ROWS: Row[] = [
     'Rotate your torso to one side under control, then return.',
     'Do all reps, then switch the machine to the other side.',
   ]],
+  ['Glide Board Knee Tuck', 'machine', 'isolation', ['abdominals'], [], [
+    'Set the incline glide board low. Put your forearms on the fixed platform at the top and your knees or feet on the sliding board, body in a straight plank.',
+    'Pull your knees in toward your chest, rounding your lower back so the board slides up.',
+    'Let the board slide back slowly to a straight plank without your hips sagging.',
+  ]],
+  ['Glide Board Pike', 'machine', 'isolation', ['abdominals'], ['shoulders'], [
+    'Start in a plank with your forearms or hands on the fixed platform at the top and your feet on the sliding board.',
+    'Keep your legs straight and lift your hips high, so the board slides up toward your hands.',
+    'Lower your hips slowly back to a straight plank.',
+  ]],
+  ['Glide Board Oblique Knee Tuck', 'machine', 'isolation', ['abdominals'], [], [
+    'Start in a plank with your forearms on the fixed platform at the top and your knees or feet on the sliding board.',
+    'Pull your knees in toward one elbow, twisting your hips so the side of your waist does the work.',
+    'Slide back to a straight plank, then tuck toward the other side.',
+  ]],
+  ['Glide Board Plank Hold', 'machine', 'isolation', ['abdominals'], ['shoulders'], [
+    'Put your forearms on the fixed platform at the top and your feet on the sliding board.',
+    'Brace your abs and squeeze your glutes so your body is straight and the board does not move.',
+    'Hold for time. Raise the incline to make it harder.',
+  ]],
   ['Machine Oblique Crunch', 'machine', 'isolation', ['abdominals'], [], [
     'Sit in the ab crunch machine, set a light weight and hold the handles.',
     'Crunch down while turning your ribs toward one hip, so one side of your waist does the work.',
@@ -818,7 +838,11 @@ export const ALIASES: Record<string, string[]> = {
   'EZ-Bar_Skullcrusher': ['skull crusher', 'lying triceps extension'],
   // Fitbod's "Cable Rope Tricep Extension" is the rope pushdown, not the overhead version.
   'Triceps_Pushdown_-_Rope_Attachment': ['rope pushdown', 'cable rope tricep extension', 'cable rope triceps extension', 'rope tricep extension', 'rope tricep pushdown'],
-  Ab_Crunch_Machine: ['machine crunch', 'crunch machine', 'ab machine', 'abs machine', 'abdominal machine', 'ab crunch machine', 'scrunch machine', 'seated ab crunch'],
+  Ab_Crunch_Machine: ['machine crunch', 'crunch machine', 'ab machine', 'abs machine', 'abdominal machine', 'ab crunch machine', 'seated ab crunch'],
+  x_Glide_Board_Knee_Tuck: ['scrunch', 'scrunch machine', 'incline board crunch', 'total gym crunch', 'total gym knee tuck', 'sliding board knee tuck'],
+  x_Glide_Board_Pike: ['scrunch machine pike', 'total gym pike', 'sliding board pike'],
+  x_Glide_Board_Oblique_Knee_Tuck: ['scrunch machine oblique', 'total gym oblique crunch', 'oblique scrunch'],
+  x_Glide_Board_Plank_Hold: ['scrunch machine plank', 'total gym plank'],
   x_Machine_Oblique_Crunch: ['oblique crunch machine', 'twisting machine crunch'],
   x_Machine_Reverse_Crunch: ['reverse crunch machine', 'lower ab machine', 'hip lift machine'],
   x_Machine_Kneeling_Crunch: ['kneeling crunch machine', 'kneeling ab machine'],
