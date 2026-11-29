@@ -16,6 +16,7 @@ import { fmtDuration, fmtReps, fmtSecs } from '../format';
 import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { defaultMode, finishWorkout, historyFor, newLoggedExercise, suggestionFor, withSide, withWarmups } from '../logic/session';
 import { plateText } from '../logic/plates';
+import { setReps, setWeight } from '../logic/carrySets';
 import { workoutCalories } from '../logic/calories';
 import { freshAlternatives, isStale } from '../logic/variety';
 import { wantsWarmup } from '../logic/warmup';
@@ -552,22 +553,15 @@ export function WorkoutPage() {
                       decimal ariaLabel={`Set ${si + 1} weight`}
                       value={set.weight == null ? null : toDisplay(set.weight, units)}
                       placeholder={s?.weight != null ? fmt(toDisplay(s.weight, units)) : '0'}
-                      onChange={(v) => mutate((d) => {
-                        const sets = d.exercises[ei].sets;
-                        const old = sets[si].weight;
-                        const kg = v == null ? null : fromDisplay(v, units);
-                        sets[si].weight = kg;
-                        // Carry the new weight to later untouched sets that had the same value.
-                        for (let j = si + 1; j < sets.length; j++) {
-                          if (!sets[j].done && (sets[j].weight === old || sets[j].weight == null)) sets[j].weight = kg;
-                        }
-                      })}
+                      // Carries the new weight to later untouched sets that had the same value.
+                      onChange={(v) => mutate((d) => { setWeight(d.exercises[ei].sets, si, v == null ? null : fromDisplay(v, units)); })}
                     />
                     <NumInput
                       ariaLabel={`Set ${si + 1} ${timed ? 'seconds' : 'reps'}`}
                       value={set.reps}
                       placeholder={set.target != null ? `${set.target}${set.amrap ? '+' : ''}` : String(s?.reps ?? (timed ? le.repMax : le.repMin))}
-                      onChange={(v) => mutate((d) => { d.exercises[ei].sets[si].reps = v; })}
+                      // Same carry-over for reps (or seconds).
+                      onChange={(v) => mutate((d) => { setReps(d.exercises[ei].sets, si, v); })}
                     />
                     <button
                       className={`check ${set.done ? 'on' : ''}`}
