@@ -18,6 +18,7 @@ import { StartPage } from './pages/Start';
 import { DescribePage } from './pages/Describe';
 import { CheckInPage } from './pages/CheckIn';
 import { UndoBar } from './components/UndoBar';
+import { BackButton } from './backButton';
 import { CalendarIcon, DumbbellIcon, HistoryIcon, HomeIcon, SlidersIcon } from './components/Icons';
 
 const tabs = [
@@ -61,6 +62,7 @@ function Shell() {
         </Routes>
       </main>
       <UndoBar />
+      <BackButton />
       {!hideTabs && (
         <nav className="tabbar" aria-label="Main">
           {tabs.map((t) => (

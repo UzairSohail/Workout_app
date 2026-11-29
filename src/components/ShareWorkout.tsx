@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { shareWorkoutNow, useAccount } from '../sync';
 import { showCode } from '../sync/share';
 import type { Workout } from '../types';
+import { useBackClose } from '../backButton';
 
 /** Shares this workout's exercises with a partner: they get it in Saved workouts and log their own weights. */
 export function ShareWorkout({ workout, onClose }: { workout: Workout; onClose: () => void }) {
   const a = useAccount();
+  useBackClose(onClose);
   const [code, setCode] = useState('');
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState(false);

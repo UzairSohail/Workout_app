@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { XIcon } from './Icons';
+import { useBackClose } from '../backButton';
 
 const VIEW = 280; // size of the crop circle on screen, in CSS px
 const OUT = 256; // saved picture size, in px
@@ -9,6 +10,7 @@ const OUT = 256; // saved picture size, in px
  * The circle shows exactly what's kept; it saves a small square JPEG (shown as a circle everywhere).
  */
 export function PhotoCrop({ file, onCancel, onSave }: { file: File; onCancel: () => void; onSave: (dataUrl: string) => void }) {
+  useBackClose(onCancel);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
