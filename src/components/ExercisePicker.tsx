@@ -10,6 +10,7 @@ import { CustomExerciseForm, nameFromQuery } from './CustomExerciseForm';
 import { ExerciseImage } from './ExerciseImage';
 import { SearchIcon, ShuffleIcon, SparkIcon, TargetIcon } from './Icons';
 import { MuscleTags } from './MuscleTags';
+import { useBackClose } from '../backButton';
 
 const STRENGTH = new Set(['strength', 'powerlifting', 'olympic weightlifting', 'strongman', 'custom']);
 
@@ -140,6 +141,7 @@ export function ExercisePicker({ onPick, onClose, title = 'Add exercise', initia
   const [mine, setMine] = useState(true);
   const [limit, setLimit] = useState(40);
   const [creating, setCreating] = useState(false);
+  useBackClose(() => (creating ? setCreating(false) : onClose()));
   const results = useMemo(
     () => {
       const list = filterExercises(all, q, muscle, equipment, true, mine ? missingEquipment : undefined).filter((e) => e.id !== excludeId);
