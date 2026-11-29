@@ -122,6 +122,7 @@ describe('extra exercises', () => {
     const names = (q: string) => filterExercises(all, q, '', '', false).map((e) => e.name);
     expect(names('scrunch machine')).toContain('Glide Board Knee Tuck');
     expect(names('scrunch machine pike')).toContain('Glide Board Pike');
+    for (const n of ['Knee Tuck', 'Pike', 'Oblique Knee Tuck', 'Plank Hold']) expect(names('scrunch')).toContain(`Glide Board ${n}`);
     expect(names('ab machine')).toContain('Machine Ab Crunch');
     expect(names('oblique crunch machine')).toContain('Machine Oblique Crunch');
     expect(names('lower ab machine')).toContain('Machine Reverse Crunch');
