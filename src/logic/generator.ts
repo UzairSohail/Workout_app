@@ -184,6 +184,15 @@ export const COVER = 0.7;
 // Every press works the front delts hard enough, so an incline press counts for them too.
 const COVER_AT: Partial<Record<Target, number>> = { deltFront: 0.6 };
 export const covers = (mv: Pick<Move, 'hits'>, t: Target) => (mv.hits[t] ?? 0) >= (COVER_AT[t] ?? COVER);
+/** Leg muscles. Days that don't train them (push, pull, upper, bro chest/back/...) get no leg or hip-hinge work. */
+const LEG_GROUPS = new Set<Group>(['quads', 'hams', 'glutes', 'calves']);
+const trainsLegs = (f: Focus) => (Object.keys(f.groups) as Group[]).some((g) => LEG_GROUPS.has(g));
+/** True when an exercise gives no leg part real work: a deadlift or reverse hyper fails, a row or a superman passes. */
+export const legFree = (mv: Pick<Move, 'hits'>) =>
+  (Object.keys(mv.hits) as Target[]).every((t) => !LEG_GROUPS.has(TARGETS[t].group) || !covers(mv, t));
+/** What a day may choose from: everything on a leg day, only leg-free exercises on any other day. */
+const forDay = (pool: Move[], legs: boolean) => (legs ? pool : pool.filter(legFree));
+
 /**
  * The groups a day trains for real, so each of their parts needs an exercise. Abs and lower back are
  * the core finisher's job, upper traps only get spill-over from pulls and deadlifts, and forearms
@@ -303,16 +312,19 @@ export function generateProgram(input: GeneratorInput, id: string, now = Date.no
   const coveredWeek = new Set<Target>();
   const finishers: PlannedExercise[][] = [];
   const days: Day[] = split.days.map(([name, focus], di) => {
-    const finisher = pickFinisher(finisherPool, finisherUses, finisherPatterns).map((mv) => finisherPrescription(mv, input.minutes));
+    // Legs stay on leg day: no deadlifts on pull day, no glute-heavy reverse hypers in an upper day's finisher.
+    const legs = trainsLegs(focus);
+    const dayPool = forDay(pool, legs);
+    const finisher = pickFinisher(forDay(finisherPool, legs), finisherUses, finisherPatterns).map((mv) => finisherPrescription(mv, input.minutes));
     finishers.push(finisher);
     // The core finisher's time comes off the top; main exercises fill the rest of the session.
     const left = budget - finisher.reduce((n, e) => n + exerciseSeconds(e), 0);
     // Parts of today's muscles the week hasn't covered yet. What doesn't fit today goes to the next day
     // that trains the same muscle (Upper B picks up what Upper A had no room for).
-    const need = new Map(partsOf(coverGroups(focus), pool).filter((t) => !coveredWeek.has(t))
+    const need = new Map(partsOf(coverGroups(focus), dayPool).filter((t) => !coveredWeek.has(t))
       .map((t) => [t, TARGETS[t].priority * (focus.groups[TARGETS[t].group] ?? 0)]));
     const picked = fillMain({
-      pool, focus, seconds: left, week, usedThisWeek, goal: input.goal, plan, fitsWeek, need,
+      pool: dayPool, focus, seconds: left, week, usedThisWeek, goal: input.goal, plan, fitsWeek, need,
       onPick: (mv) => { for (const [g, c] of groupCredit(mv)) floorSets.set(g, (floorSets.get(g) ?? 0) + c * MIN_SETS); },
     });
     for (const mv of picked) { add(week, mv); usedThisWeek.add(mv.id); for (const t of Object.keys(mv.hits) as Target[]) if (covers(mv, t)) coveredWeek.add(t); }
@@ -364,7 +376,8 @@ function coverRest(days: Day[], focus: Focus[], required: Target[], pool: Move[]
     // The best exercise for this part, preferring a movement the day doesn't already have.
     const best = (d: Day) => {
       const have = moves(d);
-      return pool.filter((mv) => covers(mv, t) && !have.includes(mv))
+      const legs = trainsLegs(focus[days.indexOf(d)]);
+      return forDay(pool, legs).filter((mv) => covers(mv, t) && !have.includes(mv))
         .map((mv) => ({ mv, s: (mv.hits[t] ?? 0) * mv.quality * (have.some((h) => h.pattern === mv.pattern) ? 0.5 : 1) }))
         .sort((a, b) => b.s - a.s)[0]?.mv;
     };
@@ -585,8 +598,9 @@ export function generateToday(
 
   const allowed = new Set(ALLOWED[input.equipment]);
   const usable = MOVES.filter((mv) => allowed.has(mv.eq) && available(mv.id));
-  const pool = usable.filter((mv) => !isFinisherMove(mv));
-  const finisher = pickFinisher(usable.filter(isFinisherMove), finisherUses, finisherPatterns).map((mv) => finisherPrescription(mv, input.minutes));
+  const legs = trainsLegs(best.focus);
+  const pool = forDay(usable.filter((mv) => !isFinisherMove(mv)), legs);
+  const finisher = pickFinisher(forDay(usable.filter(isFinisherMove), legs), finisherUses, finisherPatterns).map((mv) => finisherPrescription(mv, input.minutes));
   const plan = (mv: Move): PlannedExercise => ({ exerciseId: mv.id, ...prescription(input.goal, input.experience, mv.compound) });
   const seconds = input.minutes * 60 - finisher.reduce((n, e) => n + exerciseSeconds(e), 0);
   // Sets each muscle would have this week if today's exercises got their minimum.
@@ -714,6 +728,8 @@ export function fitDay(day: Day, o: FitOptions): Omit<Day, 'exercises'> & { exer
   let main: FittedExercise[] = day.exercises.slice(0, split);
   let finisher: PlannedExercise[] = day.exercises.slice(split);
   const minutes = o.size.kind === 'minutes' ? o.size.n : 60;
+  // A day none of whose own exercises train legs (push, pull, upper) gets no leg work added to it.
+  const legDay = main.some((e) => { const mv = moveLike(e.exerciseId); return !!mv && !legFree(mv); });
   if (o.finisher && finisher.length === 0) {
     const uses = new Map<string, number>();
     const patterns = new Map<string, number>();
@@ -726,7 +742,7 @@ export function fitDay(day: Day, o: FitOptions): Omit<Day, 'exercises'> & { exer
       patterns.set(mv.pattern, (patterns.get(mv.pattern) ?? 0) + 1);
     }
     const inMain = new Set(main.map((e) => e.exerciseId));
-    const pool = MOVES.filter((mv) => isFinisherMove(mv) && available(mv.id) && !inMain.has(mv.id));
+    const pool = forDay(MOVES.filter((mv) => isFinisherMove(mv) && available(mv.id) && !inMain.has(mv.id)), legDay);
     finisher = pickFinisher(pool, uses, patterns).map((mv) => finisherPrescription(mv, minutes));
   }
   if (o.size.kind === 'plan') return { ...day, exercises: [...main, ...finisher] };
@@ -764,7 +780,7 @@ export function fitDay(day: Day, o: FitOptions): Omit<Day, 'exercises'> & { exer
     patterns.add(mv.pattern);
     for (const [g, c] of groupCredit(mv)) groups[g] = (groups[g] ?? 0) + c;
   }
-  // Groups only one lift touches on the side (hamstrings from a deadlift on pull day) aren't the day's job.
+  // Groups only one lift touches on the side (hamstrings from a leg-day lift added to an arms day) aren't the day's job.
   const top = Math.max(0, ...Object.values(groups));
   for (const g of Object.keys(groups) as Group[]) {
     const share = groups[g]! / top;
@@ -773,7 +789,7 @@ export function fitDay(day: Day, o: FitOptions): Omit<Day, 'exercises'> & { exer
   }
   if (Object.keys(groups).length === 0) return { ...day, exercises: [...main, ...finisher] };
   const focus: Focus = { spread: 0.4, groups };
-  const pool = MOVES.filter((mv) => !isFinisherMove(mv) && available(mv.id) && !used.has(mv.id));
+  const pool = forDay(MOVES.filter((mv) => !isFinisherMove(mv) && available(mv.id) && !used.has(mv.id)), legDay);
   const plan = (mv: Move): FittedExercise => ({ exerciseId: mv.id, ...prescription('muscle', 'intermediate', mv.compound), added: true });
   while (main.length < MAX_MAIN + 4) {
     let best: Move | undefined;

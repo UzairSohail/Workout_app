@@ -97,8 +97,9 @@ export const BUILT_IN_PROGRAMS: Program[] = [
         accessory('Triceps_Pushdown_-_Rope_Attachment', 3, 10, 15),
         accessory('Cable_Rope_Overhead_Triceps_Extension', 2, 10, 15),
       ]),
+      // Back work only: deadlifts live on leg day's hinge (Romanian deadlift), so pull day leads with a heavy row.
       day('ppl-pull', 'Pull', [
-        compound('Barbell_Deadlift', 3, 3, 6),
+        compound('Bent_Over_Barbell_Row', 4, 5, 8),
         compound('Pullups', 3, 5, 10),
         accessory('Seated_Cable_Rows', 3, 8, 12),
         accessory('Face_Pull', 3, 12, 20),
