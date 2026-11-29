@@ -659,6 +659,21 @@ const ROWS: Row[] = [
     'Rotate your torso to one side under control, then return.',
     'Do all reps, then switch the machine to the other side.',
   ]],
+  ['Machine Oblique Crunch', 'machine', 'isolation', ['abdominals'], [], [
+    'Sit in the ab crunch machine, set a light weight and hold the handles.',
+    'Crunch down while turning your ribs toward one hip, so one side of your waist does the work.',
+    'Return slowly, then do the same toward the other hip (or do all reps on one side first).',
+  ]],
+  ['Machine Reverse Crunch', 'machine', 'isolation', ['abdominals'], [], [
+    'Sit or lie in the reverse crunch (lower ab) machine with your shins behind the pads and hold the handles.',
+    'Curl your hips and knees up toward your chest, lifting your lower back off the pad.',
+    'Lower slowly without letting the weight stack touch.',
+  ]],
+  ['Machine Kneeling Crunch', 'machine', 'isolation', ['abdominals'], [], [
+    'Kneel on the pad of the kneeling ab machine and hook your arms over the chest pads or hold the handles.',
+    'Crunch down, curling your ribs toward your hips while your hips stay still.',
+    'Come back up slowly until your abs are stretched.',
+  ]],
   ['Multi-Hip Machine', 'machine', 'isolation', ['glutes'], ['abductors', 'adductors'], [
     'Set the weight with the pin and adjust the pad height to just above your knee.',
     'Standing on one leg, push the pad back, out to the side or across, depending on the muscle you want.',
@@ -803,7 +818,11 @@ export const ALIASES: Record<string, string[]> = {
   'EZ-Bar_Skullcrusher': ['skull crusher', 'lying triceps extension'],
   // Fitbod's "Cable Rope Tricep Extension" is the rope pushdown, not the overhead version.
   'Triceps_Pushdown_-_Rope_Attachment': ['rope pushdown', 'cable rope tricep extension', 'cable rope triceps extension', 'rope tricep extension', 'rope tricep pushdown'],
-  Ab_Crunch_Machine: ['machine crunch'],
+  Ab_Crunch_Machine: ['machine crunch', 'crunch machine', 'ab machine', 'abs machine', 'abdominal machine', 'ab crunch machine', 'scrunch machine', 'seated ab crunch'],
+  x_Machine_Oblique_Crunch: ['oblique crunch machine', 'twisting machine crunch'],
+  x_Machine_Reverse_Crunch: ['reverse crunch machine', 'lower ab machine', 'hip lift machine'],
+  x_Machine_Kneeling_Crunch: ['kneeling crunch machine', 'kneeling ab machine'],
+  x_Rotary_Torso_Machine: ['torso rotation machine', 'oblique machine', 'ab twist machine'],
   'Straight-Arm_Pulldown': ['lat prayer'],
   'Band_Assisted_Pull-Up': ['band pull up'],
   Dumbbell_Rear_Lunge: ['reverse lunge dumbbell', 'dumbbell reverse lunge', 'goblet reverse lunge'],
