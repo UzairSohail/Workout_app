@@ -1,3 +1,4 @@
+import { linkWorkout } from '../sync/share';
 import { db, getProgramState, getSettings, uid } from '../db';
 import type { Day, Exercise, ExerciseNote, LoggedExercise, LoggedSet, LogMode, PlannedExercise, Program, ProgramState, SchemeKind, Settings, Workout } from '../types';
 import { suggest } from './progression';
@@ -215,6 +216,8 @@ export async function startWorkout(
     exercises,
   };
   await db.workouts.put(w);
+  // Started from a partner's shared workout: stay linked so changes either of you make reach the other.
+  if (opts.copyOf?.shareCode) linkWorkout(w, opts.copyOf.shareCode);
   return w.id;
 }
 

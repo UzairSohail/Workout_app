@@ -57,7 +57,7 @@ export function ShareWorkout({ workout, onClose }: { workout: Workout; onClose: 
               with the same exercises, sets and rep ranges. They log their own weights and keep their own history.
             </p>
             <p className="muted small">
-              If you add, remove or reorder exercises before they start it, their copy updates too.
+              Stays linked: swaps, added, removed or reordered exercises show on both phones, even mid-workout. Weights and reps stay your own.
             </p>
             <button className="wide" onClick={send}>{copied ? 'Code copied' : 'Send code'}</button>
           </>

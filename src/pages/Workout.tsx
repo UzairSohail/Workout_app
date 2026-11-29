@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cloudAvailable } from '../sync/config';
 import { ShareWorkout } from '../components/ShareWorkout';
@@ -145,8 +145,13 @@ export function WorkoutPage() {
   const [backupFor, setBackupFor] = useState<number | null>(null);
   useWakeLock(!editing);
 
+  // Take the stored workout when it opens, and again when it changes from outside this screen (a partner's edit to a shared workout).
+  const seenStored = useRef('');
   useEffect(() => {
-    if (stored && (!w || w.id !== stored.id)) setW(structuredClone(stored));
+    if (!stored) return;
+    const now = JSON.stringify(stored);
+    if (!w || w.id !== stored.id || (now !== seenStored.current && now !== JSON.stringify(w))) setW(structuredClone(stored));
+    seenStored.current = now;
   }, [stored, w]);
 
   // With a Gemini key, fine-tune today's weights once when the workout opens (the rules stay as the fallback).
