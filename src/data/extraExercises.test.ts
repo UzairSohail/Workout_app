@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { filterExercises } from '../components/ExercisePicker';
 import { MUSCLES, withExtras } from '../exercises';
 import type { Exercise } from '../types';
+import { MOVES } from '../logic/targets';
 import { ALIASES, EXTRA_EXERCISES, SIMILAR_PHOTOS } from './extraExercises';
 
 const library = JSON.parse(readFileSync(new URL('../../public/exercises.json', import.meta.url), 'utf8')) as Exercise[];
@@ -112,5 +113,18 @@ describe('extra exercises', () => {
     expect(find('captain chair leg raises')[0]).toBe("Captain's Chair Leg Raise");
     expect(find("captain's chair knee raises")[0]).toBe("Captain's Chair Knee Raise");
     expect(find('vertical knee raise')).toContain("Captain's Chair Knee Raise");
+  });
+  it('tag only exercises that exist for the generator', () => {
+    const ids = new Set(all.map((e) => e.id));
+    for (const mv of MOVES) expect(ids.has(mv.id), mv.id).toBe(true);
+  });
+  it('find the crunch and scrunch machines by gym names', () => {
+    const names = (q: string) => filterExercises(all, q, '', '', false).map((e) => e.name);
+    expect(names('scrunch machine')).toContain('Glide Board Knee Tuck');
+    expect(names('scrunch machine pike')).toContain('Glide Board Pike');
+    expect(names('ab machine')).toContain('Machine Ab Crunch');
+    expect(names('oblique crunch machine')).toContain('Machine Oblique Crunch');
+    expect(names('lower ab machine')).toContain('Machine Reverse Crunch');
+    expect(names('kneeling crunch machine')).toContain('Machine Kneeling Crunch');
   });
 });
