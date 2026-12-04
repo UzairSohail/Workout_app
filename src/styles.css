@@ -777,3 +777,17 @@ img.avatar-art { width: 100%; height: 100%; object-fit: cover; }
 .reorder-row .icon-btn:disabled { opacity: 0.3; }
 .reorder-link { align-self: center; display: block; margin: 2px auto; padding: 4px 12px; min-height: 0; font-size: 0.75rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; background: transparent; border: 1px dashed var(--field-border); border-radius: 999px; color: var(--muted); }
 .reorder-link.on { border: 1px solid var(--accent-line); color: var(--accent-2); background: var(--accent-faint); }
+
+/* Look at and change a workout before starting it */
+.plan-list { gap: 6px; }
+.plan-list .reorder-row { gap: 8px; padding: 8px 6px 8px 10px; }
+.plan-list .grow { flex: 1; }
+.plan-list .grow strong { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.set-stepper { display: flex; align-items: center; gap: 4px; flex: none; }
+.set-stepper .icon-btn { width: 34px; height: 34px; min-height: 34px; border-radius: 10px; font-size: 1.1rem; }
+.set-stepper .icon-btn:disabled, .plan-list .icon-btn.plain:disabled { opacity: 0.3; }
+.set-stepper .mono { min-width: 1.4em; text-align: center; }
+.plan-list .icon-btn.plain { width: 34px; flex: none; }
+.plan-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.plan-tools button { flex: 1; }
+.link.align-center { display: block; width: fit-content; margin: 8px auto 0; }

@@ -8,6 +8,8 @@ import { startWorkout } from '../logic/session';
 import { CalendarIcon, ChatIcon, CameraIcon, ChevronLeft, PlusIcon, SparkIcon, XIcon } from '../components/Icons';
 import type { Workout } from '../types';
 import { toast } from '../components/UndoBar';
+import { PlanPreview } from '../components/PlanPreview';
+import { useState } from 'react';
 
 /** Every way to start a workout other than the split's next day, kept off Today so it stays simple. */
 export function StartPage() {
@@ -16,8 +18,9 @@ export function StartPage() {
   const { byId } = useExercises();
   const saved = useLiveQuery(() => db.savedWorkouts.orderBy('name').toArray(), []);
 
-  const start = async (copyOf?: Workout) => {
-    await startWorkout(copyOf ? { copyOf } : {}, byId);
+  const [open, setOpen] = useState<Workout>();
+  const start = async () => {
+    await startWorkout({}, byId);
     navigate('/workout', { replace: true });
   };
 
@@ -27,6 +30,28 @@ export function StartPage() {
         <button className="ghost back" onClick={() => navigate(-1)}><ChevronLeft />Back</button>
         <h1>Other ways to train</h1>
       </header>
+
+      {saved && saved.length > 0 && (
+        <section>
+          <h2>Your saved workouts</h2>
+          <p className="muted small">Tap one to look at it, change it and start it.</p>
+          <ul className="list">
+            {saved.map((t) => (
+              <li key={t.id} className="saved-row">
+                <button className="list-item" onClick={() => setOpen(t)} aria-label={`Open ${t.name}`}>
+                  <span>
+                    <strong>{t.name}</strong>
+                    <small className="muted">{t.exercises.length} exercise{t.exercises.length === 1 ? '' : 's'} · {t.exercises.slice(0, 3).map((e) => exerciseName(byId, e.exerciseId)).join(', ')}{t.exercises.length > 3 ? '…' : ''}</small>
+                  </span>
+                </button>
+                <button className="ghost danger" aria-label={`Delete ${t.name}`}
+                  onClick={async () => { await db.savedWorkouts.delete(t.id); toast(`Deleted "${t.name}"`, () => db.savedWorkouts.put(t)); }}><XIcon /></button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
 
       {active ? (
         <section className="card accent">
@@ -77,25 +102,7 @@ export function StartPage() {
         </ul>
       )}
 
-      {!active && saved && saved.length > 0 && (
-        <section>
-          <h2>Saved workouts</h2>
-          <ul className="list">
-            {saved.map((t) => (
-              <li key={t.id} className="saved-row">
-                <button className="list-item" onClick={() => start(t)} aria-label={`Start ${t.name}`}>
-                  <span>
-                    <strong>{t.name}</strong>
-                    <small className="muted">{t.exercises.length} exercise{t.exercises.length === 1 ? '' : 's'} · {t.exercises.slice(0, 3).map((e) => exerciseName(byId, e.exerciseId)).join(', ')}{t.exercises.length > 3 ? '…' : ''}</small>
-                  </span>
-                </button>
-                <button className="ghost danger" aria-label={`Delete ${t.name}`}
-                  onClick={async () => { await db.savedWorkouts.delete(t.id); toast(`Deleted "${t.name}"`, () => db.savedWorkouts.put(t)); }}><XIcon /></button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {open && <PlanPreview saved={open} onClose={() => setOpen(undefined)} />}
     </>
   );
 }

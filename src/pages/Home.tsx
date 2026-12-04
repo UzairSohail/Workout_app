@@ -8,7 +8,8 @@ import { db, getProgramState, logBodyWeight, updateSettings } from '../db';
 import { exerciseName, useExercises } from '../exercises';
 import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { liftKey, SCHEME_LABEL, uses531, WEEKS_531 } from '../logic/schemes';
-import { startWorkout } from '../logic/session';
+import { startWorkout, type StartOptions } from '../logic/session';
+import { PlanPreview } from '../components/PlanPreview';
 import { fmt, fromDisplay, toDisplay } from '../logic/units';
 import { EVERY_DAY, todaysEntry, weighInDay, weighInDue } from '../logic/weighIn';
 import { dayKey, weekStart, weeklySummary, weekStreaks } from '../logic/progress';
@@ -100,6 +101,7 @@ export function Home() {
 
   const weights = useLiveQuery(() => db.bodyWeight.toArray(), []);
 
+  const [preview, setPreview] = useState<StartOptions>();
   const start = async (opts: { program?: Program; day?: Day; copyOf?: Workout; generated?: boolean }) => {
     await startWorkout(opts, byId);
     navigate('/workout');
@@ -229,16 +231,9 @@ export function Home() {
               <li key={i}><span>{exerciseName(byId, e.exerciseId)}</span><span className="mono">{e.scheme ? SCHEME_LABEL[e.scheme] : `${e.sets} × ${fmtReps(e.repMin, e.repMax)}`}</span></li>
             ))}
           </ul>
-          {next.exercises.length > 3 && (
-            <details className="peek">
-              <summary className="muted small">{next.exercises.length - 3} more</summary>
-              <ul className="hero-list" style={{ marginTop: 10 }}>
-                {next.exercises.slice(3).map((e, i) => (
-                  <li key={i}><span>{exerciseName(byId, e.exerciseId)}</span><span className="mono">{e.scheme ? SCHEME_LABEL[e.scheme] : `${e.sets} × ${fmtReps(e.repMin, e.repMax)}`}</span></li>
-                ))}
-              </ul>
-            </details>
-          )}
+          <button className="link small align-center" onClick={() => setPreview({ program, day: planned ?? next })}>
+            {next.exercises.length > 3 ? `See all ${next.exercises.length} and change them` : 'Look at it and change it'}
+          </button>
           <button className="wide" onClick={() => start({ program, day: planned ?? next })}><PlayIcon />Start {next.name}</button>
           {program.days.length > 1 && (
             <div className="chips" style={{ marginTop: 0 }}>
@@ -315,6 +310,7 @@ export function Home() {
           )}
         </section>
       )}
+      {preview && <PlanPreview opts={preview} onClose={() => setPreview(undefined)} />}
     </>
   );
 }
