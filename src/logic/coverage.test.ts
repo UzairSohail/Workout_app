@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Exercise, Program, Workout } from '../types';
 import { covers, fitDay, generateProgram, generateToday, SESSION_MINUTES, SPLITS, weekCoverage, type GeneratorInput } from './generator';
-import { catchUpDayId, splitCatchUp } from './splitCatchUp';
+import { catchUpDayId, lastRound, splitCatchUp } from './splitCatchUp';
 import { MOVE_BY_ID, TARGETS, type Group, type Target } from './targets';
 
 const library: Exercise[] = JSON.parse(readFileSync(new URL('../../public/exercises.json', import.meta.url), 'utf8'));
@@ -108,6 +108,23 @@ describe('splitCatchUp', () => {
     expect(splitCatchUp(program, round.slice(0, 2), byId, { minutes: 60 })).toBeUndefined();
     const catchUp = { ...w('x', 2, ['Wide-Grip_Lat_Pulldown']), dayId: catchUpDayId('ppl') };
     expect(splitCatchUp(program, [...round, catchUp], byId, { minutes: 60 })).toBeUndefined();
+  });
+
+  it('finishes a round once every day is done, in any order', () => {
+    const [push, pull, legs] = round;
+    const shuffled = [{ ...legs, startedAt: push.startedAt }, { ...push, startedAt: pull.startedAt }, { ...pull, startedAt: legs.startedAt }];
+    expect(splitCatchUp(program, shuffled, byId, { minutes: 60 })!.missed).toContain('lats');
+    // Picking Push twice and skipping Pull doesn't finish the round.
+    expect(splitCatchUp(program, [push, legs, { ...push, id: 'again', startedAt: NOW - 2 * H }], byId, { minutes: 60 })).toBeUndefined();
+    expect(splitCatchUp(program, [push, legs], byId, { minutes: 60 })).toBeUndefined();
+  });
+
+  it('stops offering once the next round starts, and starts counting a new round fresh', () => {
+    const next = w('pull', 2, ['Wide-Grip_Lat_Pulldown']);
+    expect(splitCatchUp(program, [...round, next], byId, { minutes: 60 })).toBeUndefined();
+    // Done before the first round: those three only form one round, the next three another.
+    const early = round.map((x) => ({ ...x, id: x.id + 'early', startedAt: x.startedAt - 96 * H, finishedAt: x.finishedAt! - 96 * H }));
+    expect(lastRound(program, [...early, ...round])).toEqual({ start: round[0].startedAt, end: round[2].startedAt });
   });
 
   it('counts only the current round, and nothing when the round missed nothing', () => {

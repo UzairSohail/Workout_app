@@ -1,5 +1,5 @@
 import type { Day, Exercise, Program, Workout } from '../types';
-import { coverDay, covers, lastSplitDay } from './generator';
+import { coverDay, covers } from './generator';
 import { subAreas } from './subAreas';
 import { MOVE_BY_ID, TARGETS, type Target } from './targets';
 
@@ -14,10 +14,33 @@ export interface SplitCatchUp {
 export const catchUpDayId = (programId: string) => `${programId}-catchup`;
 
 /**
- * Right after the last day of a split, before it starts over: the muscle parts nothing in that round
- * trained (lats, traps, forearms, side delts, biceps long head, soleus, ...) and an optional workout for them.
- * Counts everything logged since the round started, split days or not. Undefined when nothing was
- * skipped, the round isn't finished, or its catch-up was already done.
+ * The latest finished round of a split: every day of it done at least once, in any order, since the
+ * previous round. `end` is when its last workout started and `start` when the round's own run of days
+ * began (the latest time each day was done, earliest of those). Undefined while a round is still open.
+ */
+export function lastRound(program: Pick<Program, 'id' | 'days'>, finished: Workout[]): { start: number; end: number } | undefined {
+  const ids = new Set(program.days.map((d) => d.id));
+  const split = finished.filter((w) => w.finishedAt && w.programId === program.id && w.dayId && ids.has(w.dayId))
+    .sort((a, b) => a.startedAt - b.startedAt);
+  let seen = new Map<string, number>();
+  let round: { start: number; end: number } | undefined;
+  for (const w of split) {
+    seen.set(w.dayId!, w.startedAt);
+    if (seen.size === ids.size) {
+      round = { start: Math.min(...seen.values()), end: w.startedAt };
+      seen = new Map();
+    }
+  }
+  // Only the round that the latest split day finished counts; once a new one starts the offer is gone.
+  const latest = split[split.length - 1];
+  return round && latest && round.end === latest.startedAt ? round : undefined;
+}
+
+/**
+ * Right after a round of a split is done (each day once, in any order) and before the next one starts: the
+ * muscle parts nothing in that round trained (lats, traps, forearms, side delts, biceps long head, soleus, ...)
+ * and an optional workout for them. Counts everything logged since the round started, split days or not.
+ * Undefined when nothing was skipped, the round isn't finished, or its catch-up was already done.
  */
 export function splitCatchUp(
   program: Pick<Program, 'id' | 'days'>,
@@ -26,15 +49,11 @@ export function splitCatchUp(
   o: { minutes: number; available?: (exerciseId: string) => boolean },
 ): SplitCatchUp | undefined {
   if (!finished || program.days.length < 2) return undefined;
-  const last = lastSplitDay(program, finished);
-  if (!last || last.index !== program.days.length - 1) return undefined;
+  const round = lastRound(program, finished);
+  if (!round) return undefined;
   const done = finished.filter((w) => w.finishedAt);
-  if (done.some((w) => w.programId === program.id && w.dayId === catchUpDayId(program.id) && w.startedAt > last.at)) return undefined;
-  // The round started with the latest first day before its last day.
-  const firstDay = program.days[0].id;
-  const start = done.filter((w) => w.programId === program.id && w.dayId === firstDay && w.startedAt <= last.at)
-    .reduce((t, w) => Math.max(t, w.startedAt), -Infinity);
-  if (start === -Infinity) return undefined;
+  if (done.some((w) => w.programId === program.id && w.dayId === catchUpDayId(program.id) && w.startedAt > round.end)) return undefined;
+  const start = round.start;
   const trained = new Set<Target>();
   for (const w of done) {
     if (w.startedAt < start) continue;

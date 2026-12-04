@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cloudAvailable } from '../sync/config';
 import { ShareWorkout } from '../components/ShareWorkout';
+import { ReorderSheet } from '../components/ReorderSheet';
+import { moveExercise } from '../logic/reorder';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, saveForLater } from '../db';
 import { ExerciseImage } from '../components/ExerciseImage';
@@ -118,6 +120,7 @@ export function WorkoutPage() {
   const { all, byId } = useExercises();
   const navigate = useNavigate();
   const [sharing, setSharing] = useState(false);
+  const [reordering, setReordering] = useState(false);
   const [picker, setPicker] = useState(false);
   /** Index of the exercise a new superset partner goes after. */
   const [supersetAfter, setSupersetAfter] = useState<number | null>(null);
@@ -307,6 +310,7 @@ export function WorkoutPage() {
               <details className="menu">
                 <summary aria-label="Workout options"><MoreIcon /></summary>
                 <div>
+                  {w.exercises.length > 1 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setReordering(true); }}>Reorder and supersets</button>}
                   {w.exercises.length > 0 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); saveLater(); }}>Save for later</button>}
                   {cloudAvailable && w.exercises.length > 0 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSharing(true); }}>Share this workout</button>}
                   {w.programId && cloudAvailable && <button className="ghost" onClick={() => navigate(`/programs/${w.programId}?share=1`)}>Share this split</button>}
@@ -503,8 +507,9 @@ export function WorkoutPage() {
                       mutate((d) => { d.exercises[ei] = withWarmups(d.exercises[ei], ex, true, settings); });
                     }}>Add warm-up sets</button>
                   )}
-                  <button className="ghost" disabled={ei === 0} onClick={() => mutate((d) => { [d.exercises[ei - 1], d.exercises[ei]] = [d.exercises[ei], d.exercises[ei - 1]]; })}>Move up</button>
-                  <button className="ghost" disabled={ei === w.exercises.length - 1} onClick={() => mutate((d) => { [d.exercises[ei + 1], d.exercises[ei]] = [d.exercises[ei], d.exercises[ei + 1]]; })}>Move down</button>
+                  <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setReordering(true); }}>Reorder and supersets</button>
+                  <button className="ghost" disabled={ei === 0} onClick={() => mutate((d) => { d.exercises = moveExercise(d.exercises, ei, -1); })}>Move up</button>
+                  <button className="ghost" disabled={ei === w.exercises.length - 1} onClick={() => mutate((d) => { d.exercises = moveExercise(d.exercises, ei, 1); })}>Move down</button>
                   <button className="ghost danger" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); removeExercise(ei); }}>Remove</button>
                 </div>
               </details>
@@ -674,6 +679,10 @@ export function WorkoutPage() {
         />
       )}
 
+      {reordering && (
+        <ReorderSheet exercises={w.exercises} byId={byId} onClose={() => setReordering(false)}
+          onChange={(next) => mutate((d) => { d.exercises = next; })} />
+      )}
       {sharing && <ShareWorkout workout={w} onClose={() => setSharing(false)} />}
       {picker && (
         <ExercisePicker
