@@ -266,12 +266,13 @@ export function WorkoutPage() {
     const replaced = await saveForLater(w);
     const started = w.exercises.some((e) => e.sets.some((s) => s.done));
     if (started) {
-      showToast(`${replaced ? 'Updated' : 'Saved'} "${w.name.trim() || 'My workout'}" for later. Keep going!`);
+      showToast(`${replaced ? 'Updated' : 'Saved'} "${w.name.trim() || 'My workout'}" for later, in More ways on Today. Keep going!`);
       return;
     }
     stopRest();
     await db.workouts.delete(w.id);
     navigate('/', { replace: true });
+    showToast(`${replaced ? 'Updated' : 'Saved'} "${w.name.trim() || 'My workout'}". Find it in More ways on Today.`);
   };
 
   /** Throws the workout away at once; Undo brings it back and reopens it. */

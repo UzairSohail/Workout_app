@@ -137,13 +137,39 @@ async function allFinished() {
   return (await db.workouts.toArray()).filter((w) => w.finishedAt);
 }
 
-export async function startWorkout(
+export type StartOptions = {
+  program?: Program;
+  day?: Day;
+  copyOf?: Workout;
   /** generated: a one-off day built from history, which already handles rotation and missed areas. */
-  opts: { program?: Program; day?: Day; copyOf?: Workout; generated?: boolean; notes?: Map<string, string> },
-  byId: Map<string, Exercise>,
-): Promise<string> {
+  generated?: boolean;
+  notes?: Map<string, string>;
+};
+
+/** A workout ready to start, plus the program to save if exercises were rotated. Writes nothing. */
+export type BuiltWorkout = { workout: Workout; rotatedProgram?: Program; shareCode?: string };
+
+export async function startWorkout(opts: StartOptions, byId: Map<string, Exercise>): Promise<string> {
   const existing = (await db.workouts.toArray()).find((w) => !w.finishedAt);
   if (existing) return existing.id;
+  return beginWorkout(await buildWorkout(opts, byId));
+}
+
+/** Starts a workout built (and maybe edited) beforehand. Does nothing if one is already going. */
+export async function beginWorkout(built: BuiltWorkout): Promise<string> {
+  const existing = (await db.workouts.toArray()).find((w) => !w.finishedAt);
+  if (existing) return existing.id;
+  if (built.rotatedProgram) await db.programs.put(built.rotatedProgram);
+  const w = { ...built.workout, startedAt: Date.now() };
+  await db.workouts.put(w);
+  // Started from a partner's shared workout: stay linked so changes either of you make reach the other.
+  if (built.shareCode) linkWorkout(w, built.shareCode);
+  return w.id;
+}
+
+/** Builds the workout startWorkout would start, so it can be looked at and changed first. */
+export async function buildWorkout(opts: StartOptions, byId: Map<string, Exercise>): Promise<BuiltWorkout> {
+  let rotatedProgram: Program | undefined;
   const settings = await getSettings();
   const finished = await allFinished();
   const notes = new Map<string, ExerciseNote>((await db.exerciseNotes.toArray()).map((n) => [n.exerciseId, n]));
@@ -161,8 +187,7 @@ export async function startWorkout(
     if (rotations.length) {
       day = applyRotations(day, rotations);
       if (opts.program) {
-        const program = { ...opts.program, days: opts.program.days.map((d) => (d.id === day.id ? day : d)) };
-        await db.programs.put(program);
+        rotatedProgram = { ...opts.program, days: opts.program.days.map((d) => (d.id === day.id ? day : d)) };
       }
     }
     // Fit the day to the session size the user picked, and add the core finisher if they want it.
@@ -215,10 +240,7 @@ export async function startWorkout(
     startedAt: Date.now(),
     exercises,
   };
-  await db.workouts.put(w);
-  // Started from a partner's shared workout: stay linked so changes either of you make reach the other.
-  if (opts.copyOf?.shareCode) linkWorkout(w, opts.copyOf.shareCode);
-  return w.id;
+  return { workout: w, rotatedProgram, shareCode: opts.copyOf?.shareCode };
 }
 
 /** Marks the workout finished and advances the active program to its next day. */

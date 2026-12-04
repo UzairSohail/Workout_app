@@ -4,7 +4,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { db, uid, updateSettings } from '../db';
 import { exerciseName, useExercises } from '../exercises';
 import { useFinished, useSettings } from '../hooks';
-import { startWorkout, suggestionFor } from '../logic/session';
+import { startWorkout, suggestionFor, type StartOptions } from '../logic/session';
+import { PlanPreview } from '../components/PlanPreview';
 import { fmtWeight } from '../logic/units';
 import type { Day } from '../types';
 import { GEAR, generatorEquipment, hasGear } from '../logic/equipment';
@@ -110,6 +111,7 @@ function TodayGenerator() {
   );
   const set = <K extends keyof typeof input>(k: K) => (v: (typeof input)[K]) => setInput({ ...input, [k]: v });
   const [starting, setStarting] = useState(false);
+  const [preview, setPreview] = useState<StartOptions>();
   const start = async (day: Day) => {
     setStarting(true);
     await startWorkout({ day, generated: true }, byId);
@@ -160,6 +162,8 @@ function TodayGenerator() {
       )}
 
       {plan && <button className="wide" disabled={starting} onClick={() => start(plan.day)}>Start this workout</button>}
+      {plan && <button className="link small align-center" onClick={() => setPreview({ day: plan.day, generated: true })}>Change it before starting</button>}
+      {preview && <PlanPreview opts={preview} onClose={() => setPreview(undefined)} />}
     </>
   );
 }
