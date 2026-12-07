@@ -18,6 +18,19 @@ export const CATCH_UP_DAYS = 7;
 /** The id a split's catch-up workout is saved under, so it isn't offered twice for the same round. */
 export const catchUpDayId = (programId: string) => `${programId}-catchup`;
 
+const norm = (s: string) => s.trim().toLowerCase();
+
+/**
+ * Which day of the split a finished workout was, if any: by its day id, or else by name ("Push" logged
+ * under an earlier copy of the split, a shared or rebuilt one, which gave every day a new id).
+ */
+export function splitDayOf(program: Pick<Program, 'id' | 'days'>, w: Pick<Workout, 'programId' | 'dayId' | 'name'>): string | undefined {
+  if (w.programId === program.id && w.dayId && program.days.some((d) => d.id === w.dayId)) return w.dayId;
+  if (w.dayId === catchUpDayId(program.id)) return undefined;
+  const same = program.days.filter((d) => norm(d.name) === norm(w.name));
+  return same.length === 1 ? same[0].id : undefined;
+}
+
 /**
  * The latest finished round of a split: every day of it done at least once, in any order, since the
  * previous round. `end` is when its last workout started and `start` when the round's own run of days
@@ -26,19 +39,20 @@ export const catchUpDayId = (programId: string) => `${programId}-catchup`;
  */
 export function lastRound(program: Pick<Program, 'id' | 'days'>, finished: Workout[]): { start: number; end: number; fresh: boolean; days: { dayId: string; at: number }[] } | undefined {
   const ids = new Set(program.days.map((d) => d.id));
-  const split = finished.filter((w) => w.finishedAt && w.programId === program.id && w.dayId && ids.has(w.dayId))
-    .sort((a, b) => a.startedAt - b.startedAt);
+  const split = finished.filter((w) => w.finishedAt).map((w) => ({ w, dayId: splitDayOf(program, w) }))
+    .filter((x): x is { w: Workout; dayId: string } => !!x.dayId)
+    .sort((a, b) => a.w.startedAt - b.w.startedAt);
   let seen = new Map<string, number>();
   let round: { start: number; end: number; days: { dayId: string; at: number }[] } | undefined;
-  for (const w of split) {
-    seen.set(w.dayId!, w.startedAt);
+  for (const { w, dayId } of split) {
+    seen.set(dayId, w.startedAt);
     if (seen.size === ids.size) {
       const days = [...seen].map(([dayId, at]) => ({ dayId, at })).sort((a, b) => a.at - b.at);
       round = { start: Math.min(...seen.values()), end: w.startedAt, days };
       seen = new Map();
     }
   }
-  const latest = split[split.length - 1];
+  const latest = split[split.length - 1]?.w;
   return round && latest ? { ...round, fresh: round.end === latest.startedAt } : undefined;
 }
 
