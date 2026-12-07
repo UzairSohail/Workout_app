@@ -86,9 +86,9 @@ describe('splitCatchUp', () => {
   it('offers a workout for what the round skipped once its last day is done', () => {
     const c = splitCatchUp(program, round, byId, { minutes: 60 })!;
     expect(c.missed).toEqual(expect.arrayContaining(['lats', 'traps', 'forearms', 'bicepsLong']));
-    const ids = c.day.exercises.map((e) => e.exerciseId);
+    const ids = c.day!.exercises.map((e) => e.exerciseId);
     for (const t of c.missed) expect(coveredBy(ids, t)).toBe(true);
-    expect(c.day.id).toBe(catchUpDayId('ppl'));
+    expect(c.day!.id).toBe(catchUpDayId('ppl'));
   });
 
   it('trains traps and forearms in a generated push / pull / legs round or its catch-up', () => {
@@ -96,7 +96,7 @@ describe('splitCatchUp', () => {
       const p = generateProgram({ goal: 'muscle', days: 3, experience: 'beginner', equipment, minutes, split: 'ppl' }, 'ppl');
       const done = p.days.map((d, i) => w(d.id, 72 - i * 24, d.exercises.map((e) => e.exerciseId)));
       const c = splitCatchUp(p, done, byId, { minutes })!;
-      const ids = c.day.exercises.map((e) => e.exerciseId);
+      const ids = c.day!.exercises.map((e) => e.exerciseId);
       const round = p.days.flatMap((d) => d.exercises.map((e) => e.exerciseId));
       const ok = (t: Target) => coveredBy(round, t) || coveredBy(ids, t);
       expect({ equipment, minutes, traps: ok('traps'), forearms: ok('forearms') })
@@ -119,12 +119,23 @@ describe('splitCatchUp', () => {
     expect(splitCatchUp(program, [push, legs], byId, { minutes: 60 })).toBeUndefined();
   });
 
-  it('stops offering once the next round starts, and starts counting a new round fresh', () => {
+  it('keeps offering while the next round is under way, until the catch-up, the next round or a week', () => {
     const next = w('pull', 2, ['Wide-Grip_Lat_Pulldown']);
-    expect(splitCatchUp(program, [...round, next], byId, { minutes: 60 })).toBeUndefined();
+    expect(splitCatchUp(program, [...round, next], byId, { minutes: 60, now: NOW })!.missed).toContain('traps');
+    expect(splitCatchUp(program, [...round, next], byId, { minutes: 60, now: NOW + 8 * 24 * H })).toBeUndefined();
+    const catchUp = { ...w('x', 1, ['Wide-Grip_Lat_Pulldown']), dayId: catchUpDayId('ppl') };
+    expect(splitCatchUp(program, [...round, next, catchUp], byId, { minutes: 60, now: NOW })).toBeUndefined();
     // Done before the first round: those three only form one round, the next three another.
     const early = round.map((x) => ({ ...x, id: x.id + 'early', startedAt: x.startedAt - 96 * H, finishedAt: x.finishedAt! - 96 * H }));
-    expect(lastRound(program, [...early, ...round])).toEqual({ start: round[0].startedAt, end: round[2].startedAt });
+    expect(lastRound(program, [...early, ...round])).toEqual({ start: round[0].startedAt, end: round[2].startedAt, fresh: true });
+  });
+
+  it("Nacho's week: an older Pull, then Push, Legs and Pull still shows the round's catch-up", () => {
+    const [push, pull, legs] = round;
+    const old = { ...pull, id: 'old', startedAt: NOW - 8 * 24 * H, finishedAt: NOW - 8 * 24 * H + H };
+    const week = [old, { ...push, startedAt: NOW - 4 * 24 * H }, { ...legs, startedAt: NOW - 3 * 24 * H }, { ...pull, startedAt: NOW - 2 * H }];
+    expect(lastRound(program, week)).toMatchObject({ end: NOW - 3 * 24 * H, fresh: false });
+    expect(splitCatchUp(program, week, byId, { minutes: 60, now: NOW })!.day).toBeDefined();
   });
 
   it('counts only the current round, and nothing when the round missed nothing', () => {
@@ -133,5 +144,13 @@ describe('splitCatchUp', () => {
     const extra = w('pull', 30, ['Wide-Grip_Lat_Pulldown', 'Barbell_Shrug', 'Incline_Dumbbell_Curl', 'Leg_Press']);
     const full = splitCatchUp(program, [...round, { ...extra, dayId: undefined, programId: undefined }], byId, { minutes: 60 });
     expect(full?.missed ?? []).not.toContain('lats');
+  });
+
+  it('says so when the round trained everything, until the next split day starts', () => {
+    const extra = w('pull', 30, ['Wide-Grip_Lat_Pulldown', 'Barbell_Shrug', 'Incline_Dumbbell_Curl', 'Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench', 'Leg_Press', 'Barbell_Hip_Thrust', 'Side_Lateral_Raise', 'Reverse_Flyes', 'Front_Dumbbell_Raise', 'Decline_Dumbbell_Bench_Press', 'Dumbbell_Lunges', 'Concentration_Curls', 'Reverse_Grip_Bent-Over_Rows', 'Close-Grip_Barbell_Bench_Press', 'Russian_Twist', 'Plank']);
+    const all = [...round, { ...extra, dayId: undefined, programId: undefined }];
+    const c = splitCatchUp(program, all, byId, { minutes: 60 });
+    expect(c).toEqual({ missed: [] });
+    expect(splitCatchUp(program, [...all, w('push', 1, [])], byId, { minutes: 60, now: NOW })).toBeUndefined();
   });
 });

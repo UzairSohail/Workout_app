@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fmtDate, fmtDuration } from '../format';
+import { durationMs } from '../logic/summary';
 import { dayKey, weekStreaks, workoutsByDay } from '../logic/progress';
 import type { Workout } from '../types';
 import { ChevronLeft, ChevronRight, FlameIcon } from './Icons';
@@ -20,7 +21,7 @@ export function TrainingCalendar({ workouts }: { workouts: Workout[] }) {
   const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   const inMonth = cells.flatMap((d) => (d ? byDay.get(keyOf(d)) ?? [] : []));
   const trainedDays = cells.filter((d) => d && byDay.has(keyOf(d))).length;
-  const time = inMonth.reduce((a, w) => a + (w.finishedAt! - w.startedAt), 0);
+  const time = inMonth.reduce((a, w) => a + durationMs(w), 0);
   const pickedWorkouts = picked ? byDay.get(picked) ?? [] : [];
   const go = (d: number) => { setOffset(offset + d); setPicked(null); };
 
@@ -59,7 +60,7 @@ export function TrainingCalendar({ workouts }: { workouts: Workout[] }) {
               <Link className="list-item" to={`/history/${w.id}`}>
                 <span>
                   <strong>{w.name}</strong>
-                  <small className="muted">{fmtDate(w.startedAt)} · {fmtDuration(w.finishedAt! - w.startedAt)} · {w.exercises.length} exercises</small>
+                  <small className="muted">{fmtDate(w.startedAt)} · {fmtDuration(durationMs(w))} · {w.exercises.length} exercises</small>
                 </span>
               </Link>
             </li>

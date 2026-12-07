@@ -10,7 +10,7 @@ import { muscleBalance } from './balance';
 import { trainingWeeks, deloadActive } from './deload';
 import { daysAgo, weekStart } from './progress';
 import { workoutPrs } from './records';
-import { compareWorkouts, previousLike } from './summary';
+import { compareWorkouts, durationMs, previousLike } from './summary';
 import { countedSets, e1rm } from './stats';
 import { MOVES, mainTargets } from './targets';
 import { hasGear } from './equipment';
@@ -83,7 +83,7 @@ export function coachNotePrompt(w: Workout, finished: Workout[], byId: Map<strin
     'If something went backwards or felt hard, say what to do next time in one short phrase. Be honest, not over the top.',
     RULES,
     '',
-    `Workout: ${w.name}, ${Math.round(((w.finishedAt ?? w.startedAt) - w.startedAt) / 60000)} min. Weights in ${units}.`,
+    `Workout: ${w.name}, ${Math.round(durationMs(w) / 60000)} min. Weights in ${units}.`,
     ...lines,
     prs.length ? `New personal records: ${prs.map((p) => nameOf(byId, p.exerciseId)).join(', ')}.` : 'No new personal records.',
     cmp && cmp.volume.pct != null ? `Total volume vs the last ${prev!.name}: ${cmp.volume.pct >= 0 ? '+' : ''}${cmp.volume.pct}%.` : '',

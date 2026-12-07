@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ProgressView } from './Progress';
 import { TrainingCalendar } from '../components/TrainingCalendar';
 import { fmtDuration } from '../format';
+import { durationMs } from '../logic/summary';
 import { weekStart } from '../logic/progress';
 import type { Workout } from '../types';
 import { useFinished, useSettings } from '../hooks';
@@ -58,7 +59,7 @@ function HistoryLog() {
                 <span className="log-date"><small>{d.toLocaleDateString([], { weekday: 'short' })}</small><strong>{d.getDate()}</strong></span>
                 <span className="grow">
                   <strong>{w.name}</strong>
-                  <small>{fmtDuration(w.finishedAt! - w.startedAt)} · {w.exercises.length} exercises</small>
+                  <small>{fmtDuration(durationMs(w))} · {w.exercises.length} exercises</small>
                 </span>
                 <span className="log-vol" aria-label={`${fmtWeight(workoutVolume(w), units)} volume`}>{compact(toDisplay(workoutVolume(w), units))} {units}</span>
               </Link>
