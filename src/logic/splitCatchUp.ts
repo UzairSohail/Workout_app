@@ -8,6 +8,8 @@ export interface SplitCatchUp {
   missed: Target[];
   /** A short workout that covers them; undefined when the round missed nothing. */
   day?: Day;
+  /** The finished round: when its last day started, and the split days in it, oldest first. */
+  round: { end: number; days: { dayId: string; at: number }[] };
 }
 
 /** How long a finished round's catch-up stays on offer while the next round is under way. */
@@ -22,16 +24,17 @@ export const catchUpDayId = (programId: string) => `${programId}-catchup`;
  * began (the latest time each day was done, earliest of those). `fresh` while no split day has been
  * started since. Undefined before the first round is finished.
  */
-export function lastRound(program: Pick<Program, 'id' | 'days'>, finished: Workout[]): { start: number; end: number; fresh: boolean } | undefined {
+export function lastRound(program: Pick<Program, 'id' | 'days'>, finished: Workout[]): { start: number; end: number; fresh: boolean; days: { dayId: string; at: number }[] } | undefined {
   const ids = new Set(program.days.map((d) => d.id));
   const split = finished.filter((w) => w.finishedAt && w.programId === program.id && w.dayId && ids.has(w.dayId))
     .sort((a, b) => a.startedAt - b.startedAt);
   let seen = new Map<string, number>();
-  let round: { start: number; end: number } | undefined;
+  let round: { start: number; end: number; days: { dayId: string; at: number }[] } | undefined;
   for (const w of split) {
     seen.set(w.dayId!, w.startedAt);
     if (seen.size === ids.size) {
-      round = { start: Math.min(...seen.values()), end: w.startedAt };
+      const days = [...seen].map(([dayId, at]) => ({ dayId, at })).sort((a, b) => a.at - b.at);
+      round = { start: Math.min(...seen.values()), end: w.startedAt, days };
       seen = new Map();
     }
   }
@@ -42,21 +45,22 @@ export function lastRound(program: Pick<Program, 'id' | 'days'>, finished: Worko
 /**
  * Once a round of a split is done (each day once, in any order): the muscle parts nothing in that round
  * trained (lats, traps, forearms, side delts, biceps long head, soleus, ...) and an optional workout for
- * them. Counts everything logged since the round started, split days or not. The offer stays while the
- * next round is under way (you may start it before seeing the offer), until the catch-up is done, the next
- * round finishes, or CATCH_UP_DAYS pass. When the round missed nothing it says so ({ missed: [] }), but
- * only until the next split day starts. Undefined when there is nothing to say.
+ * them. Counts everything logged since the round started, split days or not. Stays while the next round
+ * is under way (you may start it before seeing the offer), until the catch-up is done or skipped
+ * (`skippedAt` = the round's end), the next round finishes, or CATCH_UP_DAYS pass. When the round missed
+ * nothing it says so ({ missed: [] }) for the same time. Undefined when there is nothing to say.
  */
 export function splitCatchUp(
   program: Pick<Program, 'id' | 'days'>,
   finished: Workout[] | undefined,
   byId: Map<string, Exercise>,
-  o: { minutes: number; available?: (exerciseId: string) => boolean; now?: number },
+  o: { minutes: number; available?: (exerciseId: string) => boolean; now?: number; skippedAt?: number },
 ): SplitCatchUp | undefined {
   if (!finished || program.days.length < 2) return undefined;
   const round = lastRound(program, finished);
   if (!round) return undefined;
   if (!round.fresh && (o.now ?? Date.now()) - round.end > CATCH_UP_DAYS * 864e5) return undefined;
+  if (o.skippedAt != null && o.skippedAt >= round.end) return undefined;
   const done = finished.filter((w) => w.finishedAt);
   if (done.some((w) => w.programId === program.id && w.dayId === catchUpDayId(program.id) && w.startedAt > round.end)) return undefined;
   const start = round.start;
@@ -71,9 +75,10 @@ export function splitCatchUp(
   }
   const skipped = (Object.keys(TARGETS) as Target[]).filter((t) => !trained.has(t))
     .sort((a, b) => TARGETS[b].priority - TARGETS[a].priority);
-  const nothing = round.fresh ? { missed: [] } : undefined;
+  const info = { end: round.end, days: round.days };
+  const nothing: SplitCatchUp = { missed: [], round: info };
   if (!skipped.length) return nothing;
   const day = coverDay(skipped, { id: catchUpDayId(program.id), name: 'Catch-up', minutes: o.minutes, available: o.available });
   const covered = skipped.filter((t) => day.exercises.some((e) => covers(MOVE_BY_ID.get(e.exerciseId) ?? { hits: {} }, t)));
-  return covered.length && day.exercises.length ? { missed: covered, day } : nothing;
+  return covered.length && day.exercises.length ? { missed: covered, day, round: info } : nothing;
 }

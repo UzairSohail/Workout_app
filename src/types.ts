@@ -52,6 +52,8 @@ export interface Settings {
   lastDeloadAt?: number;
   /** "Not now" on the deload suggestion; asks again two weeks later. */
   deloadSnoozedAt?: number;
+  /** End (start time of its last day) of the split round whose catch-up the user skipped or dismissed. */
+  catchUpSkippedAt?: number;
   /** Library equipment types the user's gym doesn't have; hidden from pickers and the generator. */
   missingEquipment?: string[];
   /** Profile used to suggest starting weights. Body weight in kg (latest), height in cm. */
