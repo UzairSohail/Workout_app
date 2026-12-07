@@ -16,13 +16,15 @@ import { CoverageNote, PartsLine } from './MuscleParts';
 import { PlayIcon, PlusIcon, XIcon } from './Icons';
 import { ReorderSheet } from './ReorderSheet';
 import { toast } from './UndoBar';
+import { clearDayDraft, daysKey, draftFor, saveDayDraft, useDayDraft } from '../logic/dayDraft';
 
 /**
  * Look at a workout before starting it and change it: sets, order, supersets, add or drop exercises.
  * `saved`: a saved workout, edited in place so the changes stay for next time.
  * `opts`: a split day or generated workout, built now; changes are for this session only.
+ * `today`: opts is today's split day; changes are kept so Today's Start button starts them.
  */
-export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: StartOptions; onClose: () => void }) {
+export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; opts?: StartOptions; today?: boolean; onClose: () => void }) {
   useBackClose(onClose);
   const navigate = useNavigate();
   const { byId } = useExercises();
@@ -36,20 +38,36 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
   const [picking, setPicking] = useState(false);
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const storedDraft = useDayDraft();
+  const program = today ? opts?.program : undefined;
+  const draft = program ? draftFor(storedDraft, program.id, opts?.day?.id, finished) : undefined;
+  const [building, setBuilding] = useState(0);
 
   useEffect(() => {
     if (!opts || saved) return;
+    // Already changed today's day: carry on from those changes instead of building it again.
+    if (draft && building === 0) { setBuilt({ workout: draft.workout, rotatedProgram: draft.rotatedProgram }); setPlan(draft.workout); return; }
     let live = true;
     buildWorkout(opts, byId).then((b) => { if (live) { setBuilt(b); setPlan(b.workout); } });
     return () => { live = false; };
-    // Build once when opened; later edits change the plan, not the source.
-  }, []);
+    // Build once when opened (or after undoing changes); later edits change the plan, not the source.
+  }, [building]);
 
   const change = (exercises: LoggedExercise[]) => {
     if (!plan) return;
     const next = { ...plan, exercises };
     setPlan(next);
     if (saved) db.savedWorkouts.put(next);
+    if (program && opts?.day) {
+      saveDayDraft({ programId: program.id, dayId: opts.day.id, workout: next, rotatedProgram: built?.rotatedProgram, daysKey: daysKey(program) });
+    }
+  };
+
+  const undoChanges = () => {
+    clearDayDraft();
+    setPlan(undefined);
+    setBuilding((n) => n + 1);
+    toast(`${opts?.day?.name ?? 'The day'} is back to the plan.`);
   };
   const edit = (i: number, f: (le: LoggedExercise) => LoggedExercise) => plan && change(plan.exercises.map((e, j) => (j === i ? f(e) : e)));
 
@@ -57,7 +75,12 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
     if (!plan) return;
     setBusy(true);
     if (saved) await startWorkout({ copyOf: plan }, byId);
-    else if (built) await beginWorkout({ ...built, workout: plan });
+    else if (built) {
+      // The split changed since these edits: don't put back its old days with the rotation.
+      const rotatedProgram = program && draft && draft.daysKey !== daysKey(program) ? undefined : built.rotatedProgram;
+      await beginWorkout({ ...built, rotatedProgram, workout: plan });
+    }
+    if (program) clearDayDraft();
     navigate('/workout');
   };
 
@@ -102,7 +125,7 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
           <>
             <p className="muted small">
               {list.length} exercise{list.length === 1 ? '' : 's'} · {totalSets} sets.{' '}
-              {saved ? 'Changes are saved for next time.' : 'Changes are for this workout only.'} Tap an exercise to swap it.
+              {saved ? 'Changes are saved for next time.' : today ? 'Changes are kept for Start on Today.' : 'Changes are for this workout only.'} Tap an exercise to swap it.
             </p>
             <CoverageNote exercises={list.map((e) => byId.get(e.exerciseId))} />
             <ol className="reorder-list plan-list">
@@ -144,7 +167,9 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
             ) : (
               <button className="wide" disabled={busy} onClick={start}><PlayIcon />Start {plan.name}</button>
             )}
-            {!saved && <button className="link small align-center" onClick={keep}>Save for later instead</button>}
+            {today
+              ? draft && <button className="link small align-center" onClick={undoChanges}>Undo my changes</button>
+              : !saved && <button className="link small align-center" onClick={keep}>Save for later instead</button>}
           </>
         )}
       </div>
