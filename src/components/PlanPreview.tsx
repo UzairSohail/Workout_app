@@ -9,8 +9,10 @@ import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { addSet, removeExercise, removeSet, workSets } from '../logic/planEdit';
 import { SCHEME_LABEL } from '../logic/schemes';
 import { beginWorkout, buildWorkout, defaultMode, newLoggedExercise, startWorkout, withSide, type BuiltWorkout, type StartOptions } from '../logic/session';
-import type { LoggedExercise, Workout } from '../types';
+import type { Exercise, LoggedExercise, Workout } from '../types';
+import { ExerciseImage } from './ExerciseImage';
 import { ExercisePicker } from './ExercisePicker';
+import { CoverageNote, PartsLine } from './MuscleParts';
 import { PlayIcon, PlusIcon, XIcon } from './Icons';
 import { ReorderSheet } from './ReorderSheet';
 import { toast } from './UndoBar';
@@ -32,6 +34,7 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
   const [plan, setPlan] = useState<Workout | undefined>(saved);
   const [reordering, setReordering] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [swapIndex, setSwapIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -72,6 +75,18 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
     change([...plan.exercises, withSide(le, byId.get(exerciseId), pref?.perSide)]);
   };
 
+  /** Puts another exercise in slot i: same sets, reps, rest and superset link, weights from its own history. */
+  const swap = (i: number, ex: Exercise) => {
+    if (!plan || !finished) return;
+    const old = plan.exercises[i];
+    const pref = notes?.get(ex.id);
+    const mode = pref?.mode ?? defaultMode(ex);
+    const [repMin, repMax] = old.mode === 'time' && mode === 'reps' ? [8, 12] : mode === 'time' && old.mode !== 'time' ? [30, 60] : [old.repMin, old.repMax];
+    const fresh = withSide(newLoggedExercise(ex.id, workSets(old) || 3, repMin, repMax, old.rest, finished, byId, settings, mode), ex, pref?.perSide);
+    if (old.supersetWithNext) fresh.supersetWithNext = true;
+    change(plan.exercises.map((e, j) => (j === i ? fresh : e)));
+  };
+
   const list = plan?.exercises ?? [];
   const last = list.length - 1;
   const totalSets = list.reduce((n, e) => n + workSets(e), 0);
@@ -87,22 +102,27 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
           <>
             <p className="muted small">
               {list.length} exercise{list.length === 1 ? '' : 's'} · {totalSets} sets.{' '}
-              {saved ? 'Changes are saved for next time.' : 'Changes are for this workout only.'}
+              {saved ? 'Changes are saved for next time.' : 'Changes are for this workout only.'} Tap an exercise to swap it.
             </p>
+            <CoverageNote exercises={list.map((e) => byId.get(e.exerciseId))} />
             <ol className="reorder-list plan-list">
               {list.map((le, i) => {
                 const name = exerciseName(byId, le.exerciseId);
+                const ex = byId.get(le.exerciseId);
                 const inSet = !!(le.supersetWithNext && i < last) || !!list[i - 1]?.supersetWithNext;
                 const sets = workSets(le);
                 const what = le.scheme ? SCHEME_LABEL[le.scheme] : le.mode === 'time' ? 'timed' : `${fmtReps(le.repMin, le.repMax)} reps`;
                 return (
                   <li key={`${i}:${le.exerciseId}`}>
                     <div className={`reorder-row ${inSet ? 'linked' : ''}`}>
-                      <span className="reorder-num">{i + 1}</span>
-                      <span className="grow">
-                        <strong>{name}</strong>
-                        <small className="muted">{inSet ? 'Superset · ' : ''}{what}</small>
-                      </span>
+                      <button className="plan-ex" aria-label={`Swap ${name}`} onClick={() => setSwapIndex(i)}>
+                        <ExerciseImage exercise={ex} />
+                        <span className="grow">
+                          <strong>{name}</strong>
+                          <small className="muted">{inSet ? 'Superset · ' : ''}{what}</small>
+                          <PartsLine exercise={ex} />
+                        </span>
+                      </button>
                       <span className="set-stepper" aria-label={`${sets} sets`}>
                         <button className="icon-btn" aria-label={`One less set of ${name}`} disabled={sets <= 1} onClick={() => edit(i, removeSet)}>−</button>
                         <span className="mono">{sets}</span>
@@ -130,6 +150,16 @@ export function PlanPreview({ saved, opts, onClose }: { saved?: Workout; opts?: 
       </div>
       {reordering && plan && (
         <ReorderSheet exercises={plan.exercises} byId={byId} onChange={change} onClose={() => setReordering(false)} />
+      )}
+      {swapIndex !== null && list[swapIndex] && (
+        <ExercisePicker
+          title="Swap for…"
+          initialMuscle={byId.get(list[swapIndex].exerciseId)?.primaryMuscles[0] ?? ''}
+          excludeId={list[swapIndex].exerciseId}
+          today={list.filter((_, j) => j !== swapIndex).map((e) => exerciseName(byId, e.exerciseId))}
+          onClose={() => setSwapIndex(null)}
+          onPick={(ex) => { swap(swapIndex, ex); setSwapIndex(null); }}
+        />
       )}
       {picking && (
         <ExercisePicker onClose={() => setPicking(false)} onPick={(ex) => { add(ex.id); setPicking(false); }} />
