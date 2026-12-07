@@ -2,7 +2,9 @@ import { useBackClose } from '../backButton';
 import { exerciseName } from '../exercises';
 import { moveExercise, toggleLink } from '../logic/reorder';
 import type { Exercise, LoggedExercise } from '../types';
+import { ExerciseImage } from './ExerciseImage';
 import { ArrowDown, ArrowUp } from './Icons';
+import { CoverageNote, PartsLine } from './MuscleParts';
 
 /**
  * The whole workout as a list: move exercises up or down, and join or split supersets with the link
@@ -24,6 +26,7 @@ export function ReorderSheet({ exercises, byId, onChange, onClose }: {
       </div>
       <div className="modal-body">
         <p className="muted small">Move exercises with the arrows. Tap the link between two exercises to do them back to back as a superset, or tap it again to split them.</p>
+        <CoverageNote exercises={exercises.map((e) => byId.get(e.exerciseId))} />
         <ol className="reorder-list">
           {exercises.map((le, i) => {
             const name = exerciseName(byId, le.exerciseId);
@@ -32,10 +35,11 @@ export function ReorderSheet({ exercises, byId, onChange, onClose }: {
             return (
               <li key={`${i}:${le.exerciseId}`}>
                 <div className={`reorder-row ${inSet ? 'linked' : ''}`}>
-                  <span className="reorder-num">{i + 1}</span>
+                  <ExerciseImage exercise={byId.get(le.exerciseId)} />
                   <span className="grow">
                     <strong>{name}</strong>
                     <small className="muted">{done ? `${done}/${le.sets.length} sets done` : `${le.sets.length} sets`}</small>
+                    <PartsLine exercise={byId.get(le.exerciseId)} />
                   </span>
                   <button className="icon-btn" aria-label={`Move ${name} up`} disabled={i === 0} onClick={() => onChange(moveExercise(exercises, i, -1))}><ArrowUp /></button>
                   <button className="icon-btn" aria-label={`Move ${name} down`} disabled={i === last} onClick={() => onChange(moveExercise(exercises, i, 1))}><ArrowDown /></button>
