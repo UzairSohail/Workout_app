@@ -27,7 +27,7 @@ import { clearDayDraft, daysKey, draftFor, saveDayDraft, useDayDraft } from '../
 export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; opts?: StartOptions; today?: boolean; onClose: () => void }) {
   useBackClose(onClose);
   const navigate = useNavigate();
-  const { byId } = useExercises();
+  const { byId, loading } = useExercises();
   const settings = useSettings();
   const finished = useFinished();
   const active = useActiveWorkout();
@@ -45,13 +45,16 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
 
   useEffect(() => {
     if (!opts || saved) return;
+    // Wait for the exercise library: building without it can't fit the day or add the finisher,
+    // so the preview would show fewer exercises than Start runs.
+    if (loading) return;
     // Already changed today's day: carry on from those changes instead of building it again.
     if (draft && building === 0) { setBuilt({ workout: draft.workout, rotatedProgram: draft.rotatedProgram }); setPlan(draft.workout); return; }
     let live = true;
     buildWorkout(opts, byId).then((b) => { if (live) { setBuilt(b); setPlan(b.workout); } });
     return () => { live = false; };
     // Build once when opened (or after undoing changes); later edits change the plan, not the source.
-  }, [building]);
+  }, [building, loading]);
 
   const change = (exercises: LoggedExercise[]) => {
     if (!plan) return;
