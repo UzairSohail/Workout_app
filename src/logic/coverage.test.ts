@@ -127,7 +127,8 @@ describe('splitCatchUp', () => {
     expect(splitCatchUp(program, [...round, next, catchUp], byId, { minutes: 60, now: NOW })).toBeUndefined();
     // Done before the first round: those three only form one round, the next three another.
     const early = round.map((x) => ({ ...x, id: x.id + 'early', startedAt: x.startedAt - 96 * H, finishedAt: x.finishedAt! - 96 * H }));
-    expect(lastRound(program, [...early, ...round])).toEqual({ start: round[0].startedAt, end: round[2].startedAt, fresh: true });
+    expect(lastRound(program, [...early, ...round])).toMatchObject({ start: round[0].startedAt, end: round[2].startedAt, fresh: true });
+    expect(lastRound(program, [...early, ...round])!.days.map((d) => d.dayId)).toEqual(['push', 'pull', 'legs']);
   });
 
   it("Nacho's week: an older Pull, then Push, Legs and Pull still shows the round's catch-up", () => {
@@ -146,11 +147,21 @@ describe('splitCatchUp', () => {
     expect(full?.missed ?? []).not.toContain('lats');
   });
 
-  it('says so when the round trained everything, until the next split day starts', () => {
+  it('says so when the round trained everything, also once the next round has started, until skipped or a week', () => {
     const extra = w('pull', 30, ['Wide-Grip_Lat_Pulldown', 'Barbell_Shrug', 'Incline_Dumbbell_Curl', 'Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench', 'Leg_Press', 'Barbell_Hip_Thrust', 'Side_Lateral_Raise', 'Reverse_Flyes', 'Front_Dumbbell_Raise', 'Decline_Dumbbell_Bench_Press', 'Dumbbell_Lunges', 'Concentration_Curls', 'Reverse_Grip_Bent-Over_Rows', 'Close-Grip_Barbell_Bench_Press', 'Russian_Twist', 'Plank']);
     const all = [...round, { ...extra, dayId: undefined, programId: undefined }];
-    const c = splitCatchUp(program, all, byId, { minutes: 60 });
-    expect(c).toEqual({ missed: [] });
-    expect(splitCatchUp(program, [...all, w('push', 1, [])], byId, { minutes: 60, now: NOW })).toBeUndefined();
+    const c = splitCatchUp(program, all, byId, { minutes: 60 })!;
+    expect(c.missed).toEqual([]);
+    expect(c.day).toBeUndefined();
+    expect(c.round.days.map((d) => d.dayId)).toEqual(['push', 'pull', 'legs']);
+    const later = [...all, w('push', 1, [])];
+    expect(splitCatchUp(program, later, byId, { minutes: 60, now: NOW })?.missed).toEqual([]);
+    expect(splitCatchUp(program, later, byId, { minutes: 60, now: NOW, skippedAt: c.round.end })).toBeUndefined();
+    expect(splitCatchUp(program, later, byId, { minutes: 60, now: NOW + 8 * 24 * H })).toBeUndefined();
+  });
+
+  it('stops offering a skipped catch-up', () => {
+    const c = splitCatchUp(program, round, byId, { minutes: 60 })!;
+    expect(splitCatchUp(program, round, byId, { minutes: 60, skippedAt: c.round.end })).toBeUndefined();
   });
 });

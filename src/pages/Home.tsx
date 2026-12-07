@@ -132,10 +132,13 @@ export function Home() {
     ? splitCatchUp(program, finished, byId, {
       minutes: settings.sessionSize === 'minutes' ? settings.sessionMinutes ?? 60 : 60,
       available: (id) => byId.has(id) && hasGear(byId.get(id), settings.missingEquipment),
+      skippedAt: settings.catchUpSkippedAt,
     })
     : undefined,
-  [program, finished, byId, settings.sessionSize, settings.sessionMinutes, settings.missingEquipment]);
+  [program, finished, byId, settings.sessionSize, settings.sessionMinutes, settings.missingEquipment, settings.catchUpSkippedAt]);
   const catchUpDay = roundCatchUp?.day;
+  const roundDays = program && roundCatchUp ? roundList(program, roundCatchUp.round.days) : '';
+  const skipCatchUp = () => roundCatchUp && updateSettings({ catchUpSkippedAt: roundCatchUp.round.end });
   // Changes made to this day in the preview: Start uses them, and the card shows them.
   const draft = draftFor(useDayDraft(), program?.id, planned?.id, finished);
   const startNext = async () => {
@@ -206,7 +209,37 @@ export function Home() {
 
       {weighIn && <WeightCard settings={settings} />}
 
-      {!active && program && next && (
+      {!active && program && roundCatchUp && catchUpDay && (
+        <section className="card hero-card" aria-label="Next workout">
+          <div className="hero-top">
+            <div>
+              <p className="eyebrow">Next up · {program.name} · end of round</p>
+              <h2 className="hero-title">{catchUpDay.name}</h2>
+              <p className="muted small" style={{ margin: 0 }}>Round done: {roundDays}</p>
+            </div>
+            <div className="thumb-stack" aria-hidden>
+              {catchUpDay.exercises.slice(0, 3).map((e, i) => <ExerciseImage key={i} exercise={byId.get(e.exerciseId)} />)}
+              {catchUpDay.exercises.length > 3 && <span className="more">+{catchUpDay.exercises.length - 3}</span>}
+            </div>
+          </div>
+          <p className="notice">That round skipped your {partList(roundCatchUp.missed)}. This short workout trains them before the split starts over.</p>
+          <ul className="hero-list">
+            {catchUpDay.exercises.map((e, i) => (
+              <li key={i}><span>{exerciseName(byId, e.exerciseId)}</span><span className="mono">{`${e.sets} × ${fmtReps(e.repMin, e.repMax)}`}</span></li>
+            ))}
+          </ul>
+          <button className="wide" onClick={() => start({ program, day: catchUpDay, generated: true })}><PlayIcon />Start {catchUpDay.name}</button>
+          <div className="chips" style={{ marginTop: 0 }}>
+            <span className="chips-label">Or do</span>
+            {(next ? [next, ...program.days.filter((d) => d.id !== next.id)] : program.days).map((d) => (
+              <button key={d.id} className="chip" onClick={async () => { await skipCatchUp(); await start({ program, day: program.days.find((x) => x.id === d.id) ?? d }); }}>{d.name}</button>
+            ))}
+          </div>
+          <button className="ghost wide" onClick={skipCatchUp}>Skip this catch-up</button>
+        </section>
+      )}
+
+      {!active && program && next && !catchUpDay && (
         <section className="card hero-card" aria-label="Next workout">
           <div className="hero-top">
             <div>
@@ -234,16 +267,11 @@ export function Home() {
               {fresher && <button className="secondary wide" onClick={() => start({ program, day: fresher })}>Do {fresher.name} instead</button>}
             </div>
           )}
-          {roundCatchUp && catchUpDay && (
-            <div className="notice">
-              You finished a full round of the split. It skipped your {partList(roundCatchUp.missed)}.
-              <button className="secondary wide" onClick={() => start({ program, day: catchUpDay, generated: true })}>
-                Catch-up workout first ({catchUpDay.exercises.length} exercises)
-              </button>
-            </div>
-          )}
-          {roundCatchUp && !roundCatchUp.day && (
-            <p className="notice">You finished a full round of the split and it trained every muscle part, so no catch-up workout is needed.</p>
+          {roundCatchUp && !catchUpDay && (
+            <p className="notice">
+              Round done: {roundDays}. It trained every muscle part, so no catch-up workout is needed.{' '}
+              <button className="link small" onClick={skipCatchUp}>Got it</button>
+            </p>
           )}
           <ul className="hero-list">
             {shown.slice(0, 3).map((e, i) => (
@@ -335,6 +363,12 @@ export function Home() {
 }
 
 /** "lats, upper traps and soleus", or the first few and how many more. */
+/** "Pull (Sun 29 Nov), Push (Thu 3 Dec) and Legs (Fri 4 Dec)" */
+function roundList(program: Program, days: { dayId: string; at: number }[]): string {
+  const items = days.map((d) => `${program.days.find((x) => x.id === d.dayId)?.name ?? 'Day'} (${new Date(d.at).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })})`);
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items.join('');
+}
+
 function partList(parts: Target[]): string {
   const names = parts.map((t) => TARGETS[t].label.replace(' and forearm', '').toLowerCase());
   const shown = names.length > 5 ? [...names.slice(0, 4), `${names.length - 4} more`] : names;
