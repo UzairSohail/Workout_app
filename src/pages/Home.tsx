@@ -8,7 +8,9 @@ import { db, getProgramState, logBodyWeight, updateSettings } from '../db';
 import { exerciseName, useExercises } from '../exercises';
 import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { liftKey, SCHEME_LABEL, uses531, WEEKS_531 } from '../logic/schemes';
-import { startWorkout, type StartOptions } from '../logic/session';
+import { beginWorkout, startWorkout, type StartOptions } from '../logic/session';
+import { clearDayDraft, daysKey, draftFor, useDayDraft } from '../logic/dayDraft';
+import { workSets } from '../logic/planEdit';
 import { PlanPreview } from '../components/PlanPreview';
 import { fmt, fromDisplay, toDisplay } from '../logic/units';
 import { EVERY_DAY, todaysEntry, weighInDay, weighInDue } from '../logic/weighIn';
@@ -133,6 +135,19 @@ export function Home() {
     })
     : undefined,
   [program, finished, byId, settings.sessionSize, settings.sessionMinutes, settings.missingEquipment]);
+  // Changes made to this day in the preview: Start uses them, and the card shows them.
+  const draft = draftFor(useDayDraft(), program?.id, planned?.id, finished);
+  const startNext = async () => {
+    if (!program || !draft) return start({ program, day: planned ?? next });
+    // The split changed since: don't put back its old days with the rotation.
+    const rotatedProgram = draft.daysKey === daysKey(program) ? draft.rotatedProgram : undefined;
+    await beginWorkout({ workout: draft.workout, rotatedProgram });
+    clearDayDraft();
+    navigate('/workout');
+  };
+  const shown = draft
+    ? draft.workout.exercises.map((e) => ({ exerciseId: e.exerciseId, sets: workSets(e), repMin: e.repMin, repMax: e.repMax, scheme: e.scheme }))
+    : next?.exercises ?? [];
   // 5/3/1 has its own deload week built in.
   const deloadNow = deloadActive(settings);
   const suggestDeload = !is531 && !!finished && deloadDue(finished, settings);
@@ -148,7 +163,7 @@ export function Home() {
   const weeks = finished ? weeklySummary(finished, 6) : [];
   const volumeNow = weeks[weeks.length - 1]?.volume ?? 0;
   const volumeMax = Math.max(1, ...weeks.map((w) => w.volume));
-  const nextSets = next?.exercises.reduce((a, e) => a + e.sets, 0) ?? 0;
+  const nextSets = shown.reduce((a, e) => a + e.sets, 0);
 
   return (
     <>
@@ -199,12 +214,12 @@ export function Home() {
               {lastDay && <p className="muted small" style={{ margin: 0 }}>Last time: {program.days[lastDay.index].name}, {new Date(lastDay.at).toLocaleDateString([], { weekday: 'long' })}</p>}
             </div>
             <div className="thumb-stack" aria-hidden>
-              {next.exercises.slice(0, 3).map((e, i) => <ExerciseImage key={i} exercise={byId.get(e.exerciseId)} />)}
-              {next.exercises.length > 3 && <span className="more">+{next.exercises.length - 3}</span>}
+              {shown.slice(0, 3).map((e, i) => <ExerciseImage key={i} exercise={byId.get(e.exerciseId)} />)}
+              {shown.length > 3 && <span className="more">+{shown.length - 3}</span>}
             </div>
           </div>
           <div className="hero-meta">
-            <span><strong>{next.exercises.length}</strong> exercise{next.exercises.length === 1 ? '' : 's'}</span>
+            <span><strong>{shown.length}</strong> exercise{shown.length === 1 ? '' : 's'}</span>
             <span><strong>{nextSets}</strong> sets</span>
             <Link className="small" to="/settings/training#size" aria-label="Change workout size">Change size</Link>
           </div>
@@ -227,14 +242,14 @@ export function Home() {
             </div>
           )}
           <ul className="hero-list">
-            {next.exercises.slice(0, 3).map((e, i) => (
+            {shown.slice(0, 3).map((e, i) => (
               <li key={i}><span>{exerciseName(byId, e.exerciseId)}</span><span className="mono">{e.scheme ? SCHEME_LABEL[e.scheme] : `${e.sets} × ${fmtReps(e.repMin, e.repMax)}`}</span></li>
             ))}
           </ul>
           <button className="link small align-center" onClick={() => setPreview({ program, day: planned ?? next })}>
-            {next.exercises.length > 3 ? `See all ${next.exercises.length} and change them` : 'Look at it and change it'}
+            {draft ? 'Changed by you · see or undo' : shown.length > 3 ? `See all ${shown.length} and change them` : 'Look at it and change it'}
           </button>
-          <button className="wide" onClick={() => start({ program, day: planned ?? next })}><PlayIcon />Start {next.name}</button>
+          <button className="wide" onClick={startNext}><PlayIcon />Start {next.name}</button>
           {program.days.length > 1 && (
             <div className="chips" style={{ marginTop: 0 }}>
               <span className="chips-label">Or swap to</span>
@@ -310,7 +325,7 @@ export function Home() {
           )}
         </section>
       )}
-      {preview && <PlanPreview opts={preview} onClose={() => setPreview(undefined)} />}
+      {preview && <PlanPreview opts={preview} today onClose={() => setPreview(undefined)} />}
     </>
   );
 }
