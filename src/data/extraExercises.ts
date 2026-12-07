@@ -868,7 +868,7 @@ export const ALIASES: Record<string, string[]> = {
   Reverse_Flyes: ['reverse fly dumbbell', 'bent over reverse fly', 'rear delt fly dumbbell'],
   Face_Pull: ['face pull rope'],
   External_Rotation: ['dumbbell external rotation'],
-  Preacher_Curl: ['ez bar preacher curl'],
+  Preacher_Curl: ['ez bar preacher curl', 'barbell preacher curl', 'scott curl'],
   x_Bayesian_Cable_Curl: ['behind the back curl', 'behind the back cable curl', 'cable behind the back curl', 'behind the back bicep curl'],
   Reverse_Barbell_Curl: ['reverse grip ez bar curl', 'reverse curl'],
   'Palms-Down_Wrist_Curl_Over_A_Bench': ['reverse wrist curl'],
@@ -1089,6 +1089,8 @@ export const RENAMES: Record<string, string> = {
   x_Chest_Supported_Machine_Row: 'Machine Chest-Supported Row',
   x_Back_Extension_Machine_Pin_Loaded: 'Machine Back Extension',
   Machine_Preacher_Curls: 'Machine Preacher Curl',
+  // free-exercise-db's "Preacher Curl" is done with an EZ bar (its own instructions say so).
+  Preacher_Curl: 'EZ-Bar Preacher Curl',
   Dip_Machine: 'Machine Triceps Dip',
   Butterfly: 'Machine Chest Fly (Pec Deck)',
   Reverse_Machine_Flyes: 'Machine Rear Delt Fly',
@@ -1117,6 +1119,11 @@ export const RENAMES: Record<string, string> = {
 };
 
 /** Clearer step-by-step instructions for library exercises whose original text is confusing, keyed by id. */
+/** Equipment fixes for library entries filed under the wrong kind (so the equipment filter finds them). */
+export const EQUIPMENT_FIXES: Record<string, string> = {
+  Preacher_Curl: 'e-z curl bar',
+};
+
 export const INSTRUCTIONS: Record<string, string[]> = {
   Side_Laterals_to_Front_Raise: [
     'Stand tall with a light dumbbell in each hand at your sides, palms facing in and elbows slightly bent.',

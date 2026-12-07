@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cloudAvailable } from '../sync/config';
 import { ShareWorkout } from '../components/ShareWorkout';
 import { ReorderSheet } from '../components/ReorderSheet';
+import { ExerciseHistorySheet } from '../components/ExerciseHistory';
 import { moveExercise } from '../logic/reorder';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, saveForLater } from '../db';
@@ -27,7 +28,7 @@ import { countedSets, recordsFor, sessionPrs, type PrKind } from '../logic/stats
 import { fmt, fromDisplay, toDisplay } from '../logic/units';
 import { ArrowDown, ArrowRight, ArrowUp, CheckIcon, ChevronDown, ClipboardIcon, MoreIcon, NoteIcon, PlusIcon, ShuffleIcon, SparkIcon, SwapIcon, TargetIcon, TrophyIcon } from '../components/Icons';
 import { coachOn, withAi } from '../logic/coach';
-import { exerciseParts, workoutCoverage } from '../logic/workoutCoverage';
+import { CoverageNote, ExerciseParts, PartsLine } from '../components/MuscleParts';
 import { tuneWorkout } from '../logic/coachTune';
 import type { Exercise, ExerciseNote, Feel, LoggedExercise, LogMode, SetType, Workout } from '../types';
 
@@ -56,32 +57,6 @@ function useWakeLock(enabled: boolean) {
       lock?.release().catch(() => {});
     };
   }, [enabled]);
-}
-
-/** Which parts of which muscles this exercise trains: the main ones first, then the ones it helps. */
-function ExerciseParts({ exercise }: { exercise: Exercise | undefined }) {
-  const { main, also } = exerciseParts(exercise);
-  if (!main.length) return null;
-  return (
-    <span className="ex-parts">
-      <TargetIcon />
-      <span><b>{main.join(' · ')}</b>{also.length > 0 && <span className="muted"> · also {also.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join(', ')}</span>}</span>
-    </span>
-  );
-}
-
-/** A note at the top of the workout: what it trains and what it leaves for another day. */
-function CoverageNote({ exercises }: { exercises: (Exercise | undefined)[] }) {
-  const { covered, skipped } = useMemo(() => workoutCoverage(exercises), [exercises.map((e) => e?.id).join()]);
-  if (!covered.length) return null;
-  return (
-    <section className="coverage-note" aria-label="What this workout covers">
-      <p><span className="cov-tag ok">Covers</span>
-        {covered.map((c, i) => <span key={c.group}>{i > 0 && ' · '}<b>{c.label}</b>{c.parts.length > 0 && ` (${c.parts.join(', ')})`}</span>)}
-      </p>
-      <p><span className="cov-tag skip">Skips</span>{skipped.length ? skipped.join(' · ') : 'Nothing'}</p>
-    </section>
-  );
 }
 
 function Elapsed({ since }: { since: number }) {
@@ -126,6 +101,7 @@ export function WorkoutPage() {
   const [supersetAfter, setSupersetAfter] = useState<number | null>(null);
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
   const [noteFor, setNoteFor] = useState<number | null>(null);
+  const [historyOf, setHistoryOf] = useState<string | null>(null);
   /** Exercises the user opened or closed by hand, keyed by position and id so a reorder forgets them. */
   const [openOverride, setOpenOverride] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<{ id: number; title: string; detail: string } | null>(null);
@@ -371,7 +347,7 @@ export function WorkoutPage() {
                 {rowSuperset && !w.exercises[ei - 1]?.supersetWithNext && <span className="superset-tag">Superset · back to back</span>}
                 <strong>{exerciseName(byId, le.exerciseId)}</strong>
                 <small className="muted">{le.scheme ? SCHEME_LABEL[le.scheme] : `${le.sets.filter((x) => x.type !== 'warmup').length} × ${fmtReps(le.repMin, le.repMax)}${le.mode === 'time' ? ' sec' : ''}${le.perSide ? ' per side' : ''}`}</small>
-                {exerciseParts(ex).main.length > 0 && <small className="ex-row-parts">{exerciseParts(ex).main.join(' · ')}</small>}
+                <PartsLine exercise={ex} />
               </span>
               <span className="ex-count">{all ? <><CheckIcon />{le.feel ? FEEL_LABEL[le.feel] : 'Done'}</> : `${done}/${le.sets.length}`}</span>
             </button>
@@ -470,7 +446,7 @@ export function WorkoutPage() {
                 )}
                 <small className="muted">
                   {le.scheme ? SCHEME_LABEL[le.scheme] : timed ? `Target ${fmtReps(le.repMin, le.repMax)} sec${sideWord}` : `Target ${fmtReps(le.repMin, le.repMax)} reps${sideWord}`}
-                  {last && <> · Last: {countedSets(last.sets).map(fmtLast).join(', ')}</>}
+                  {last && <button className="last-link block" onClick={() => setHistoryOf(le.exerciseId)}>Last: {countedSets(last.sets).map(fmtLast).join(', ')}</button>}
                 </small>
               </div>
               {!editing && !le.sets.some((x) => x.done) && (
@@ -479,6 +455,7 @@ export function WorkoutPage() {
               <details className="menu">
                 <summary aria-label="Exercise options"><MoreIcon /></summary>
                 <div>
+                  <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setHistoryOf(le.exerciseId); }}>History and records</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSwapIndex(ei); }}>Swap exercise</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setBackupFor(ei); }}>{backup ? `Change backup (${backup.name})` : 'Set a backup exercise'}</button>
                   {backup && (
@@ -684,6 +661,7 @@ export function WorkoutPage() {
         <ReorderSheet exercises={w.exercises} byId={byId} onClose={() => setReordering(false)}
           onChange={(next) => mutate((d) => { d.exercises = next; })} />
       )}
+      {historyOf && <ExerciseHistorySheet exerciseId={historyOf} excludeWorkoutId={w.id} onClose={() => setHistoryOf(null)} />}
       {sharing && <ShareWorkout workout={w} onClose={() => setSharing(false)} />}
       {picker && (
         <ExercisePicker

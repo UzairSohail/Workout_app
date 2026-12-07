@@ -55,7 +55,7 @@ describe('plan screenshot import', () => {
     const plan = parsePlan(pullDayBrowser);
     expect(plan.title).toBe('Pull Day');
     expect(plan.rows.map((r) => matchExercise(all, r.name)?.name)).toEqual([
-      'Wide-Grip Lat Pulldown', 'Hammer Curls', 'Bent Over Two-Dumbbell Row', 'Preacher Curl', 'One-Arm Dumbbell Row',
+      'Wide-Grip Lat Pulldown', 'Hammer Curls', 'Bent Over Two-Dumbbell Row', 'EZ-Bar Preacher Curl', 'One-Arm Dumbbell Row',
       'Machine Seated Row', 'Seated Dumbbell Curl', 'Machine Ab Crunch', 'Decline Crunch',
     ]);
     expect(plan.rows.map((r) => [r.sets, r.repMin])).toEqual([[3, 8], [3, 10], [3, 10], [3, 16], [3, 8], [3, 10], [3, 12], [3, 10], [3, 15]]);
