@@ -80,6 +80,9 @@ describe('extra exercises', () => {
     expect(find('machine leg press')[0]).toBe('Machine Leg Press');
     expect(find('machine bicep curl')[0]).toBe('Machine Bicep Curl');
     expect(find('machine preacher curl')[0]).toBe('Machine Preacher Curl');
+    expect(find('ez bar preacher curls')[0]).toBe('EZ-Bar Preacher Curl');
+    expect(find('preacher curl')).toContain('EZ-Bar Preacher Curl');
+    expect(filterExercises(all, 'preacher', '', 'e-z curl bar', false).map((e) => e.name)).toContain('EZ-Bar Preacher Curl');
     expect(find('machine tricep extension')[0]).toBe('Machine Triceps Extension');
     expect(find('machine leg curl')).toContain('Machine Seated Leg Curl');
     expect(find('butterfly')).toContain('Machine Chest Fly (Pec Deck)');
