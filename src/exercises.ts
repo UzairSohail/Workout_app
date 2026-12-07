@@ -56,7 +56,7 @@ export function useExercises() {
   return useMemo(() => {
     const all = [...(custom ?? []), ...(library ?? [])];
     const byId = new Map(all.map((e) => [e.id, e]));
-    return { all, byId, loading: !library && !error, error };
+    return { all, byId, loading: (!library || !custom) && !error, error };
   }, [library, custom, error]);
 }
 
