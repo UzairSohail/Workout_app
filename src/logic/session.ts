@@ -12,6 +12,7 @@ import { startingWeight } from './startWeight';
 import { wantsWarmup, warmupSets } from './warmup';
 import { fitDay, sessionSize } from './generator';
 import { pairSupersets } from './supersets';
+import { effectiveEnd } from './summary';
 
 /** Previous sessions of one exercise, most recent first. */
 export function historyFor(exerciseId: string, finished: Workout[], excludeId?: string): LoggedExercise[] {
@@ -249,7 +250,9 @@ export async function finishWorkout(w: Workout) {
   const exercises = w.exercises
     .map((e) => ({ ...e, sets: e.sets.filter((s) => s.done) }))
     .filter((e) => e.sets.length > 0);
-  await db.workouts.put({ ...w, exercises, finishedAt: Date.now() });
+  // Left open long after the last set (the phone slept, Finish tapped next day): end it at the last set.
+  const finishedAt = effectiveEnd({ ...w, exercises }, Date.now())!;
+  await db.workouts.put({ ...w, exercises, finishedAt });
   const settings = await getSettings();
   if (w.programId && w.dayId) await advanceProgram(w.programId, w.dayId, exercises, settings);
   if (w.programId && w.programId === settings.activeProgramId && w.dayId) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LoggedSet, Workout } from '../types';
-import { compareWorkouts, previousLike } from './summary';
+import { compareWorkouts, previousLike, durationMs } from './summary';
 
 const done = (weight: number, reps: number): LoggedSet => ({ weight, reps, type: 'working', done: true });
 const wk = (id: string, t: number, extra: Partial<Workout>, sets: LoggedSet[] = [done(50, 10)]): Workout => ({
@@ -29,5 +29,20 @@ describe('compareWorkouts', () => {
     expect(c.volume).toMatchObject({ now: 1000, before: 500, diff: 500, pct: 100 });
     expect(c.sets.diff).toBe(1);
     expect(c.duration.diff).toBe(-1800e3);
+  });
+});
+
+describe('durationMs', () => {
+  const M = 60000;
+  const at = (start: number, end: number, doneAt: number[]) => ({
+    id: 'w', name: 'Legs', startedAt: start, finishedAt: end,
+    exercises: [{ exerciseId: 'x', repMin: 8, repMax: 12, rest: 90, sets: doneAt.map((d) => ({ weight: 50, reps: 10, type: 'working' as const, done: true, doneAt: d })) }],
+  });
+  it('ends a workout left open overnight a couple of minutes after its last set', () => {
+    expect(durationMs(at(0, (26 * 60 + 2) * M, [10 * M, 70 * M]))).toBe(72 * M);
+  });
+  it('keeps the Finish time when it came soon after the last set, or sets have no times', () => {
+    expect(durationMs(at(0, 80 * M, [10 * M, 70 * M]))).toBe(80 * M);
+    expect(durationMs(at(0, 26 * 60 * M, []))).toBe(26 * 60 * M);
   });
 });

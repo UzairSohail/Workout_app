@@ -15,7 +15,30 @@ export function previousLike(w: Workout, finished: Workout[]): Workout | undefin
 }
 
 export const workingSets = (w: Workout) => w.exercises.reduce((a, e) => a + countedSets(e.sets).length, 0);
-export const durationMs = (w: Workout) => (w.finishedAt ?? w.startedAt) - w.startedAt;
+/** A gap this long between the last set and Finish means the workout was left open, not still going. */
+export const IDLE_FINISH_MS = 30 * 60000;
+
+/** When the last set inside the workout's own time was ticked, if sets carry times. */
+export function lastSetAt(w: Pick<Workout, 'startedAt' | 'finishedAt' | 'exercises'>): number | undefined {
+  const end = w.finishedAt ?? Infinity;
+  let last: number | undefined;
+  for (const e of w.exercises) for (const s of e.sets) {
+    if (s.done && s.doneAt != null && s.doneAt >= w.startedAt && s.doneAt <= end && (last == null || s.doneAt > last)) last = s.doneAt;
+  }
+  return last;
+}
+
+/**
+ * When a workout really ended: Finish time, or a few minutes after the last set when Finish came much
+ * later (the app was left open overnight, so a Legs day read "26 h 2 min").
+ */
+export function effectiveEnd(w: Pick<Workout, 'startedAt' | 'finishedAt' | 'exercises'>, end = w.finishedAt): number | undefined {
+  if (end == null) return undefined;
+  const last = lastSetAt({ ...w, finishedAt: end });
+  return last != null && end - last > IDLE_FINISH_MS ? last + 2 * 60000 : end;
+}
+
+export const durationMs = (w: Workout) => Math.max(0, (effectiveEnd(w) ?? w.startedAt) - w.startedAt);
 
 export interface Change { now: number; before: number; diff: number; pct: number | null }
 

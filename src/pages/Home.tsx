@@ -133,6 +133,7 @@ export function Home() {
     })
     : undefined,
   [program, finished, byId, settings.sessionSize, settings.sessionMinutes, settings.missingEquipment]);
+  const catchUpDay = roundCatchUp?.day;
   // 5/3/1 has its own deload week built in.
   const deloadNow = deloadActive(settings);
   const suggestDeload = !is531 && !!finished && deloadDue(finished, settings);
@@ -218,13 +219,16 @@ export function Home() {
               {fresher && <button className="secondary wide" onClick={() => start({ program, day: fresher })}>Do {fresher.name} instead</button>}
             </div>
           )}
-          {roundCatchUp && (
+          {roundCatchUp && catchUpDay && (
             <div className="notice">
-              That's every day of the split done. This round skipped your {partList(roundCatchUp.missed)}.
-              <button className="secondary wide" onClick={() => start({ program, day: roundCatchUp.day, generated: true })}>
-                Catch-up workout first ({roundCatchUp.day.exercises.length} exercises)
+              You finished a full round of the split. It skipped your {partList(roundCatchUp.missed)}.
+              <button className="secondary wide" onClick={() => start({ program, day: catchUpDay, generated: true })}>
+                Catch-up workout first ({catchUpDay.exercises.length} exercises)
               </button>
             </div>
+          )}
+          {roundCatchUp && !roundCatchUp.day && (
+            <p className="notice">You finished a full round of the split and it trained every muscle part, so no catch-up workout is needed.</p>
           )}
           <ul className="hero-list">
             {next.exercises.slice(0, 3).map((e, i) => (

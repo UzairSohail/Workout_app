@@ -9,7 +9,7 @@ import { workoutCalories } from '../logic/calories';
 import { startWorkout } from '../logic/session';
 import { workoutPrs } from '../logic/records';
 import { recordsFor, sessionPrs, workoutVolume, type PrKind } from '../logic/stats';
-import { compareWorkouts, previousLike, workingSets, type Change } from '../logic/summary';
+import { compareWorkouts, durationMs, previousLike, workingSets, type Change } from '../logic/summary';
 import { ChevronLeft, SparkIcon, TrophyIcon } from '../components/Icons';
 import { ask, coachNotePrompt, coachOn, NOTE_SCHEMA, parseNote, weightTrend } from '../logic/coach';
 import type { Exercise, Settings, Workout } from '../types';
@@ -86,7 +86,7 @@ export function WorkoutDetail() {
       {finished && <CoachNote w={w} finished={finished} byId={byId} settings={settings} auto={justDone} />}
 
       <div className="stats two">
-        <div><strong>{w.finishedAt ? fmtDuration(w.finishedAt - w.startedAt) : '–'}</strong><small>Duration</small></div>
+        <div><strong>{w.finishedAt ? fmtDuration(durationMs(w)) : '–'}</strong><small>Duration</small></div>
         <div><strong>{fmtWeight(workoutVolume(w), units)}</strong><small>Volume</small></div>
         <div><strong>{workingSets(w)}</strong><small>Working sets</small></div>
         <div><strong>{summary?.kcal ?? '–'}</strong><small>kcal (est.)</small></div>
