@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cloudAvailable } from '../sync/config';
 import { ShareWorkout } from '../components/ShareWorkout';
 import { ReorderSheet } from '../components/ReorderSheet';
+import { ExerciseHistorySheet } from '../components/ExerciseHistory';
 import { moveExercise } from '../logic/reorder';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, saveForLater } from '../db';
@@ -100,6 +101,7 @@ export function WorkoutPage() {
   const [supersetAfter, setSupersetAfter] = useState<number | null>(null);
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
   const [noteFor, setNoteFor] = useState<number | null>(null);
+  const [historyOf, setHistoryOf] = useState<string | null>(null);
   /** Exercises the user opened or closed by hand, keyed by position and id so a reorder forgets them. */
   const [openOverride, setOpenOverride] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<{ id: number; title: string; detail: string } | null>(null);
@@ -444,7 +446,7 @@ export function WorkoutPage() {
                 )}
                 <small className="muted">
                   {le.scheme ? SCHEME_LABEL[le.scheme] : timed ? `Target ${fmtReps(le.repMin, le.repMax)} sec${sideWord}` : `Target ${fmtReps(le.repMin, le.repMax)} reps${sideWord}`}
-                  {last && <> · Last: {countedSets(last.sets).map(fmtLast).join(', ')}</>}
+                  {last && <button className="last-link block" onClick={() => setHistoryOf(le.exerciseId)}>Last: {countedSets(last.sets).map(fmtLast).join(', ')}</button>}
                 </small>
               </div>
               {!editing && !le.sets.some((x) => x.done) && (
@@ -453,6 +455,7 @@ export function WorkoutPage() {
               <details className="menu">
                 <summary aria-label="Exercise options"><MoreIcon /></summary>
                 <div>
+                  <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setHistoryOf(le.exerciseId); }}>History and records</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSwapIndex(ei); }}>Swap exercise</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setBackupFor(ei); }}>{backup ? `Change backup (${backup.name})` : 'Set a backup exercise'}</button>
                   {backup && (
@@ -658,6 +661,7 @@ export function WorkoutPage() {
         <ReorderSheet exercises={w.exercises} byId={byId} onClose={() => setReordering(false)}
           onChange={(next) => mutate((d) => { d.exercises = next; })} />
       )}
+      {historyOf && <ExerciseHistorySheet exerciseId={historyOf} excludeWorkoutId={w.id} onClose={() => setHistoryOf(null)} />}
       {sharing && <ShareWorkout workout={w} onClose={() => setSharing(false)} />}
       {picker && (
         <ExercisePicker

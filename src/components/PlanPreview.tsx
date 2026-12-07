@@ -8,13 +8,16 @@ import { fmtReps } from '../format';
 import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { addSet, removeExercise, removeSet, workSets } from '../logic/planEdit';
 import { SCHEME_LABEL } from '../logic/schemes';
-import { beginWorkout, buildWorkout, defaultMode, newLoggedExercise, startWorkout, withSide, type BuiltWorkout, type StartOptions } from '../logic/session';
+import { beginWorkout, buildWorkout, defaultMode, historyFor, newLoggedExercise, startWorkout, withSide, type BuiltWorkout, type StartOptions } from '../logic/session';
 import type { Exercise, LoggedExercise, Workout } from '../types';
 import { ExerciseImage } from './ExerciseImage';
 import { ExercisePicker } from './ExercisePicker';
 import { CoverageNote, PartsLine } from './MuscleParts';
 import { PlayIcon, PlusIcon, XIcon } from './Icons';
 import { ReorderSheet } from './ReorderSheet';
+import { ExerciseHistorySheet } from './ExerciseHistory';
+import { countedSets } from '../logic/stats';
+import { fmt, toDisplay } from '../logic/units';
 import { toast } from './UndoBar';
 import { clearDayDraft, daysKey, draftFor, saveDayDraft, useDayDraft } from '../logic/dayDraft';
 
@@ -37,6 +40,7 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
   const [reordering, setReordering] = useState(false);
   const [picking, setPicking] = useState(false);
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
+  const [historyOf, setHistoryOf] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const storedDraft = useDayDraft();
   const program = today ? opts?.program : undefined;
@@ -117,6 +121,13 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
   const last = list.length - 1;
   const totalSets = list.reduce((n, e) => n + workSets(e), 0);
 
+  const lastLine = (exerciseId: string) => {
+    const last = historyFor(exerciseId, finished ?? [])[0];
+    const sets = last ? countedSets(last.sets) : [];
+    if (!sets.length) return '';
+    const timed = last.mode === 'time';
+    return sets.map((x) => (x.weight ? `${fmt(toDisplay(x.weight, settings.units))}×${x.reps}` : `${x.reps}${timed ? 's' : ''}`)).join(', ');
+  };
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label={plan?.name ?? 'Workout'}>
       <div className="modal-head">
@@ -157,6 +168,11 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
                       <button className="icon-btn plain" aria-label={`Remove ${name}`} disabled={list.length <= 1}
                         onClick={() => change(removeExercise(list, i))}><XIcon /></button>
                     </div>
+                    {lastLine(le.exerciseId) && (
+                      <button className="last-link plan-last" onClick={() => setHistoryOf(le.exerciseId)} aria-label={`History of ${name}`}>
+                        Last: {lastLine(le.exerciseId)} · History
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -176,6 +192,7 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
           </>
         )}
       </div>
+      {historyOf && <ExerciseHistorySheet exerciseId={historyOf} onClose={() => setHistoryOf(null)} />}
       {reordering && plan && (
         <ReorderSheet exercises={plan.exercises} byId={byId} onChange={change} onClose={() => setReordering(false)} />
       )}
