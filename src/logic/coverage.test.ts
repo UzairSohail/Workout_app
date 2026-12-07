@@ -160,6 +160,14 @@ describe('splitCatchUp', () => {
     expect(splitCatchUp(program, later, byId, { minutes: 60, now: NOW + 8 * 24 * H })).toBeUndefined();
   });
 
+  it('counts days logged under an earlier copy of the split by their name', () => {
+    const [push, pull, legs] = round;
+    const old = (x: Workout) => ({ ...x, programId: 'old-ppl', dayId: 'old-' + x.dayId, name: x.name[0].toUpperCase() + x.name.slice(1) });
+    const named = { ...program, days: program.days.map((d) => ({ ...d })) };
+    expect(lastRound(named, [old(push), old(legs), pull])).toMatchObject({ end: legs.startedAt, fresh: true });
+    expect(splitCatchUp(named, [old(push), old(legs), pull], byId, { minutes: 60 })!.missed).toContain('lats');
+  });
+
   it('stops offering a skipped catch-up', () => {
     const c = splitCatchUp(program, round, byId, { minutes: 60 })!;
     expect(splitCatchUp(program, round, byId, { minutes: 60, skippedAt: c.round.end })).toBeUndefined();
