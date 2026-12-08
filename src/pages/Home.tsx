@@ -138,9 +138,28 @@ export function Home() {
   [program, finished, byId, settings.sessionSize, settings.sessionMinutes, settings.missingEquipment, settings.catchUpSkippedAt]);
   const catchUpDay = roundCatchUp?.day;
   const roundDays = program && roundCatchUp ? roundList(program, roundCatchUp.round.days) : '';
-  const skipCatchUp = () => roundCatchUp && updateSettings({ catchUpSkippedAt: roundCatchUp.round.end });
+  const skipCatchUp = () => {
+    if (!roundCatchUp) return;
+    if (program && storedDraft?.programId === program.id && storedDraft.dayId === roundCatchUp.day?.id) clearDayDraft();
+    return updateSettings({ catchUpSkippedAt: roundCatchUp.round.end });
+  };
   // Changes made to this day in the preview: Start uses them, and the card shows them.
-  const draft = draftFor(useDayDraft(), program?.id, planned?.id, finished);
+  const storedDraft = useDayDraft();
+  const draft = draftFor(storedDraft, program?.id, planned?.id, finished);
+  // The catch-up can be changed in the preview the same way; Start then uses those changes.
+  const anyCatchUpDraft = catchUpDay ? draftFor(storedDraft, program?.id, catchUpDay.id, finished) : undefined;
+  // Changes made for an earlier round's catch-up don't carry over to this one.
+  const catchUpDraft = anyCatchUpDraft && roundCatchUp && anyCatchUpDraft.savedAt > roundCatchUp.round.end ? anyCatchUpDraft : undefined;
+  const startCatchUp = async () => {
+    if (!catchUpDay) return;
+    if (!catchUpDraft) return start({ program, day: catchUpDay, generated: true });
+    await beginWorkout({ workout: catchUpDraft.workout });
+    clearDayDraft();
+    navigate('/workout');
+  };
+  const catchUpShown = catchUpDraft
+    ? catchUpDraft.workout.exercises.map((e) => ({ exerciseId: e.exerciseId, sets: workSets(e), repMin: e.repMin, repMax: e.repMax }))
+    : catchUpDay?.exercises ?? [];
   const startNext = async () => {
     if (!program || !draft) return start({ program, day: planned ?? next });
     // The split changed since: don't put back its old days with the rotation.
@@ -218,17 +237,20 @@ export function Home() {
               <p className="muted small" style={{ margin: 0 }}>Round done: {roundDays}</p>
             </div>
             <div className="thumb-stack" aria-hidden>
-              {catchUpDay.exercises.slice(0, 3).map((e, i) => <ExerciseImage key={i} exercise={byId.get(e.exerciseId)} />)}
-              {catchUpDay.exercises.length > 3 && <span className="more">+{catchUpDay.exercises.length - 3}</span>}
+              {catchUpShown.slice(0, 3).map((e, i) => <ExerciseImage key={i} exercise={byId.get(e.exerciseId)} />)}
+              {catchUpShown.length > 3 && <span className="more">+{catchUpShown.length - 3}</span>}
             </div>
           </div>
           <p className="notice">That round skipped your {partList(roundCatchUp.missed)}. This short workout trains them before the split starts over.</p>
           <ul className="hero-list">
-            {catchUpDay.exercises.map((e, i) => (
+            {catchUpShown.map((e, i) => (
               <li key={i}><span>{exerciseName(byId, e.exerciseId)}</span><span className="mono">{`${e.sets} × ${fmtReps(e.repMin, e.repMax)}`}</span></li>
             ))}
           </ul>
-          <button className="wide" onClick={() => start({ program, day: catchUpDay, generated: true })}><PlayIcon />Start {catchUpDay.name}</button>
+          <button className="link small align-center" onClick={() => { if (anyCatchUpDraft && !catchUpDraft) clearDayDraft(); setPreview({ program, day: catchUpDay, generated: true }); }}>
+            {catchUpDraft ? 'Changed by you · see or undo' : 'Look at it and change it'}
+          </button>
+          <button className="wide" onClick={startCatchUp}><PlayIcon />Start {catchUpDay.name}</button>
           <div className="chips" style={{ marginTop: 0 }}>
             <span className="chips-label">Or do</span>
             {(next ? [next, ...program.days.filter((d) => d.id !== next.id)] : program.days).map((d) => (
