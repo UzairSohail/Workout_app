@@ -1,5 +1,6 @@
 import { db, updateSettings } from '../db';
 import type { Exercise, LoggedExercise, Program, Workout } from '../types';
+import { applyOps, diffOps, liveCode, parseLog, plain, type LiveOp } from './liveDay';
 
 /**
  * A split shared between two accounts (partners). The plan (days, exercises, sets, reps, rests) lives in
@@ -16,11 +17,11 @@ export interface SharedPlan {
   exercises: string;
   /** Changes whenever the plan is saved (the server time). */
   version: string;
-  /** 'workout' for a single workout (shared as a saved workout); a split otherwise. */
-  kind?: 'split' | 'workout';
+  /** 'workout' for a single workout (shared as a saved workout); 'live' for partners doing a shared split's day together; a split otherwise. */
+  kind?: 'split' | 'workout' | 'live';
 }
 
-type Payload = { program: string; exercises: string; kind?: 'split' | 'workout' };
+type Payload = { program: string; exercises: string; kind?: 'split' | 'workout' | 'live' };
 
 export interface ShareRemote {
   get(code: string): Promise<SharedPlan | null>;
@@ -176,7 +177,77 @@ export function linkWorkout(w: Workout, code: string) {
 
 /** True while a linked shared workout is in progress on this phone, so sync checks for changes more often. */
 export function hasLinkedWorkout() {
-  return Object.keys(sharedWorkouts()).length > 0;
+  return Object.keys(sharedWorkouts()).length > 0 || Object.keys(liveState()).length > 0;
+}
+
+// ---- A shared split's day done together -------------------------------------------
+
+/** The workout in progress that follows its split day's live log: which log, how much of it is applied, and its exercises as last synced. */
+type LiveState = Record<string, { code: string; seen: number; base: string }>;
+const LIVE_KEY = 'share-live';
+function liveState(): LiveState {
+  try {
+    return JSON.parse(localStorage.getItem(LIVE_KEY) || '{}') as LiveState;
+  } catch {
+    return {};
+  }
+}
+function setLiveState(s: LiveState) {
+  try {
+    localStorage.setItem(LIVE_KEY, JSON.stringify(s));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * A workout of a shared split's day: partners doing that day on the same date share one log of changes,
+ * so a swap, an added or removed exercise or a set count change on one phone reaches the other's workout.
+ */
+async function syncLiveDay(remote: ShareRemote, uid: string) {
+  const state = liveState();
+  const active = (await db.workouts.toArray()).find((w) => !w.finishedAt);
+  for (const id of Object.keys(state)) if (id !== active?.id) delete state[id];
+  setLiveState(state);
+  if (!active?.programId || !active.dayId || sharedWorkouts()[active.id]) return;
+  const split = await db.programs.get(active.programId);
+  if (!split?.shareCode || !split.days.some((d) => d.id === active.dayId)) return;
+
+  const code = liveCode(split.shareCode, active.dayId, active.startedAt);
+  let plan = await remote.get(code);
+  if (!plan) {
+    try {
+      await remote.create(code, { kind: 'live', program: JSON.stringify({ live: true, ops: [] }), exercises: '[]' });
+    } catch {
+      /* the partner made it at the same moment */
+    }
+    plan = await remote.get(code);
+    if (!plan) return;
+  }
+  if (!plan.members.includes(uid)) {
+    if (plan.members.length >= MAX_MEMBERS) return;
+    await remote.join(code);
+  }
+  const log = parseLog(plan.program);
+  if (!log) return;
+
+  const st = state[active.id]?.code === code ? state[active.id] : { code, seen: 0, base: JSON.stringify(plain(active)) };
+  const mine = diffOps(JSON.parse(st.base) as LoggedExercise[], plain(active), uid);
+  const theirs = log.ops.slice(st.seen).filter((o) => o.by !== uid);
+  let next = active;
+  if (theirs.length) {
+    next = applyOps(active, theirs);
+    for (const e of JSON.parse(plan.exercises || '[]') as Exercise[]) if (!(await db.customExercises.get(e.id))) await db.customExercises.put(e);
+    if (JSON.stringify(next.exercises) !== JSON.stringify(active.exercises)) await db.workouts.put(next);
+  }
+  let seen = log.ops.length;
+  if (mine.length) {
+    const ops: LiveOp[] = [...log.ops, ...mine];
+    const ids = new Set(ops.flatMap((o) => ('ex' in o ? [o.ex.exerciseId] : [])));
+    await remote.update(code, { kind: 'live', program: JSON.stringify({ live: true, ops }), exercises: await customFor(ids) });
+    seen = ops.length;
+  }
+  setLiveState({ ...liveState(), [active.id]: { code, seen, base: JSON.stringify(plain(next)) } });
 }
 
 /**
@@ -318,6 +389,9 @@ export async function syncShared(remote: ShareRemote, uid: string) {
       remember(code, after?.version ?? st.seen, p);
     }
   }
+
+  // A shared split's day in progress: changes made on either phone doing that day today reach the other.
+  await syncLiveDay(remote, uid);
 
   // Shared workouts in progress here: the partner's changes come in, this phone's go out. Logs stay on each phone.
   const linked = sharedWorkouts();
