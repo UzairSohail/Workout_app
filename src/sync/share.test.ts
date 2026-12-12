@@ -14,7 +14,7 @@ const mem = new Map<string, string>();
 const { db, initDb, getSettings } = await import('../db');
 const { cleanCode, joinProgram, joinShared, linkWorkout, shareProgram, shareWorkout, stopSharing, syncShared, showCode } = await import('./share');
 import type { ShareRemote, SharedPlan } from './share';
-import type { Program } from '../types';
+import type { LoggedSet, Program } from '../types';
 
 /** One cloud both "phones" talk to; each phone gets a remote that acts as its account. */
 function fakeCloud() {
@@ -268,7 +268,7 @@ describe('shared splits', () => {
     const cloud = fakeCloud();
     const done = (weight: number) => ({ weight, reps: 8, type: 'working' as const, done: true });
     const todo = () => ({ weight: null, reps: null, type: 'working' as const, done: false });
-    const ex = (exerciseId: string, sets: ReturnType<typeof todo>[]) => ({ exerciseId, repMin: 8, repMax: 12, rest: 90, sets });
+    const ex = (exerciseId: string, sets: LoggedSet[]) => ({ exerciseId, repMin: 8, repMax: 12, rest: 90, sets });
     await db.programs.put(plan());
     const code = await shareProgram(cloud.as('a'), 'ppl');
     await use('wife');
