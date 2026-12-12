@@ -263,4 +263,58 @@ describe('shared splits', () => {
     w = (await db.workouts.get('w1'))!;
     expect(w.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover']);
   });
+
+  it('partners doing the same shared split day get each other\'s changes, and keep their own extras and logs', async () => {
+    const cloud = fakeCloud();
+    const done = (weight: number) => ({ weight, reps: 8, type: 'working' as const, done: true });
+    const todo = () => ({ weight: null, reps: null, type: 'working' as const, done: false });
+    const ex = (exerciseId: string, sets: ReturnType<typeof todo>[]) => ({ exerciseId, repMin: 8, repMax: 12, rest: 90, sets });
+    await db.programs.put(plan());
+    const code = await shareProgram(cloud.as('a'), 'ppl');
+    await use('wife');
+    await joinProgram(cloud.as('b'), 'b', code);
+    await use('nacho');
+
+    // Both start Push today. Each phone built it its own way: she has a core finisher, he doesn't.
+    const today = Date.now();
+    await db.workouts.put({ id: 'n1', name: 'Push', programId: 'ppl', dayId: 'd1', startedAt: today, exercises: [ex('bench', [done(80), todo(), todo()]), ex('fly', [todo(), todo()])] } as never);
+    await syncShared(cloud.as('a'), 'a');
+    await use('wife');
+    await db.workouts.put({ id: 'w1', name: 'Push', programId: 'ppl', dayId: 'd1', startedAt: today + 1000, exercises: [ex('bench', [done(40), todo(), todo()]), ex('fly', [todo(), todo()]), ex('plank', [todo()])] } as never);
+    await syncShared(cloud.as('b'), 'b');
+    expect((await db.workouts.get('w1'))!.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'fly', 'plank']);
+
+    // Nacho swaps fly for crossover mid-workout and adds a bench set.
+    await use('nacho');
+    const n = (await db.workouts.get('n1'))!;
+    n.exercises[1] = ex('crossover', [todo(), todo()]);
+    n.exercises[0].sets.push(todo());
+    await db.workouts.put(n);
+    await syncShared(cloud.as('a'), 'a');
+
+    await use('wife');
+    await syncShared(cloud.as('b'), 'b');
+    const w = (await db.workouts.get('w1'))!;
+    expect(w.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover', 'plank']);
+    expect(w.exercises[0].sets).toHaveLength(4);
+    expect(w.exercises[0].sets[0].weight).toBe(40);
+
+    // She drops her plank: a removal goes over, but he never had it, so nothing else changes for him.
+    w.exercises.splice(2, 1);
+    w.exercises.push(ex('dips', [todo(), todo()]));
+    await db.workouts.put(w);
+    await syncShared(cloud.as('b'), 'b');
+    await use('nacho');
+    await syncShared(cloud.as('a'), 'a');
+    const mine = (await db.workouts.get('n1'))!;
+    expect(mine.exercises.map((e) => e.exerciseId)).toEqual(['bench', 'crossover', 'dips']);
+    expect(mine.exercises[0].sets[0].weight).toBe(80);
+
+    // Nothing bounces back.
+    const v = cloud.docs.get(Object.keys(Object.fromEntries(cloud.docs)).find((k) => k.includes('-d1-'))!)!.version;
+    await syncShared(cloud.as('a'), 'a');
+    await use('wife');
+    await syncShared(cloud.as('b'), 'b');
+    expect([...cloud.docs.values()].find((d) => d.kind === 'live')!.version).toBe(v);
+  });
 });
