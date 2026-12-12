@@ -20,6 +20,7 @@ import { countedSets } from '../logic/stats';
 import { fmt, toDisplay } from '../logic/units';
 import { toast } from './UndoBar';
 import { clearDayDraft, daysKey, draftFor, saveDayDraft, useDayDraft } from '../logic/dayDraft';
+import { saveDayToSplit } from '../logic/dayToSplit';
 
 /**
  * Look at a workout before starting it and change it: sets, order, supersets, add or drop exercises.
@@ -89,6 +90,19 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
     }
     if (program) clearDayDraft();
     navigate('/workout');
+  };
+
+  // A real day of the person's own split (not the generated catch-up): its changes can be kept for good.
+  const splitDay = program && !program.builtIn && opts?.day && program.days.some((d) => d.id === opts.day!.id) ? opts.day : undefined;
+  const keepInSplit = async () => {
+    if (!plan || !program || !splitDay) return;
+    setBusy(true);
+    const ok = await saveDayToSplit(program.id, splitDay.id, plan, settings, byId);
+    setBusy(false);
+    if (!ok) return;
+    clearDayDraft();
+    toast(`${splitDay.name} changed in ${program.name}${program.shareCode ? '. Your partner gets it too' : ''}.`);
+    onClose();
   };
 
   const keep = async () => {
@@ -185,6 +199,9 @@ export function PlanPreview({ saved, opts, today, onClose }: { saved?: Workout; 
               <p className="notice">Finish or discard {active.name} before starting another.</p>
             ) : (
               <button className="wide" disabled={busy} onClick={start}><PlayIcon />Start {plan.name}</button>
+            )}
+            {today && draft && splitDay && (
+              <button className="link small align-center" disabled={busy} onClick={keepInSplit}>Keep these changes in {program!.name}</button>
             )}
             {today
               ? draft && <button className="link small align-center" onClick={undoChanges}>Undo my changes</button>
