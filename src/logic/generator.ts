@@ -704,7 +704,7 @@ function moveLike(id: string): Move | undefined {
 }
 
 /** The trailing ab / lower back exercises of a day, which count as its core finisher. */
-function finisherStart(exercises: PlannedExercise[]): number {
+export function finisherStart(exercises: PlannedExercise[]): number {
   let i = exercises.length;
   while (i > 0) {
     const mv = MOVE_BY_ID.get(exercises[i - 1].exerciseId);
