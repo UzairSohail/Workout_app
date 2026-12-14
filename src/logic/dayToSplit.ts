@@ -16,6 +16,11 @@ export type DayOptions = {
   coreFinisher: boolean;
   /** Exercises of the day that today's session size left out: they stay in the split. */
   trimmed?: string[];
+  /**
+   * Keep what the app added by itself today (fill-ins, catch-up additions, the core finisher) too. Used when
+   * sharing: a partner's phone only gets the split, so what you see today has to be in it for them to get it.
+   */
+  keepAuto?: boolean;
 };
 
 /** Things the app adds by itself when a day starts; they are picked again next time, so they don't go in the split. */
@@ -27,9 +32,9 @@ function autoAdded(e: LoggedExercise, inDay: boolean) {
 /** The day as the edited workout has it: its exercises, set counts, reps and rests, without weights or warm-ups. */
 export function dayFromWorkout(day: Day, w: Workout, o: DayOptions): Day {
   const original = new Map(day.exercises.map((p) => [p.exerciseId, p]));
-  let list = w.exercises.filter((e) => !autoAdded(e, original.has(e.exerciseId)));
+  let list = o.keepAuto ? w.exercises : w.exercises.filter((e) => !autoAdded(e, original.has(e.exerciseId)));
   // The day had no finisher of its own, so the one on today's workout was picked for today only.
-  if (o.coreFinisher && finisherStart(day.exercises) === day.exercises.length) {
+  if (!o.keepAuto && o.coreFinisher && finisherStart(day.exercises) === day.exercises.length) {
     const tail = finisherStart(list.map((e) => ({ exerciseId: e.exerciseId, sets: 0, repMin: 0, repMax: 0, rest: 0 })));
     if (tail > 0) list = list.slice(0, tail);
   }
@@ -80,6 +85,7 @@ export function dayOptions(
   s: Pick<Settings, 'autoSupersets' | 'coreFinisher' | 'sessionSize' | 'sessionExercises' | 'sessionMinutes' | 'missingEquipment'>,
   byId: Map<string, Exercise>,
   builtIn?: boolean,
+  keepAuto?: boolean,
 ): DayOptions {
   const available = (id: string) => byId.has(id) && hasGear(byId.get(id), s.missingEquipment);
   const fitted = fitDay(day, { size: sessionSize(s), finisher: false, available });
@@ -88,14 +94,15 @@ export function dayOptions(
     autoSupersets: s.autoSupersets !== false && !builtIn,
     coreFinisher: !!s.coreFinisher,
     trimmed: day.exercises.map((e) => e.exerciseId).filter((id) => !kept.has(id)),
+    ...(keepAuto ? { keepAuto: true } : {}),
   };
 }
 
 /** Writes the workout's version of the day into the split. Returns false if the split or day is gone. */
-export async function saveDayToSplit(programId: string, dayId: string, w: Workout, s: Settings, byId: Map<string, Exercise>): Promise<boolean> {
+export async function saveDayToSplit(programId: string, dayId: string, w: Workout, s: Settings, byId: Map<string, Exercise>, keepAuto = false): Promise<boolean> {
   const p = await db.programs.get(programId);
   const day = p?.days.find((d) => d.id === dayId);
   if (!p || !day || p.builtIn) return false;
-  await db.programs.put(programWithDay(p, dayId, w, dayOptions(day, s, byId, p.builtIn)));
+  await db.programs.put(programWithDay(p, dayId, w, dayOptions(day, s, byId, p.builtIn, keepAuto)));
   return true;
 }
