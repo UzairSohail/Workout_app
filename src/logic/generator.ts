@@ -677,6 +677,8 @@ export interface FitOptions {
   available?: (exerciseId: string) => boolean;
   /** Finished workouts, so the finisher rotates its exercises from one session to the next. */
   finished?: Workout[];
+  /** Never drop the day's own exercises (a split shared with a partner arrives whole); it can still be filled up. */
+  keepAll?: boolean;
 }
 
 /** Planned exercises added to fill a session, so the workout can say why they're there. */
@@ -757,7 +759,7 @@ export function fitDay(day: Day, o: FitOptions): Omit<Day, 'exercises'> & { exer
   // Trimming drops from the end, but first the exercises whose parts the rest of the day covers anyway,
   // so a shorter session keeps an exercise for every part it can.
   const hitsOf = (e: PlannedExercise) => moveLike(e.exerciseId)?.hits ?? {};
-  while (main.length > 1 && tooMany()) {
+  while (!o.keepAll && main.length > 1 && tooMany()) {
     let drop = main.length - 1;
     for (let i = main.length - 1; i >= 0; i--) {
       const others = main.filter((_, j) => j !== i);
