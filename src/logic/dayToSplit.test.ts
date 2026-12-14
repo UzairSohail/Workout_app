@@ -25,6 +25,15 @@ const asBuilt = () => [
 const o: DayOptions = { autoSupersets: true, coreFinisher: false };
 
 describe('dayFromWorkout', () => {
+  it('keeps fill-ins and catch-up additions when sharing (keepAuto), so the partner gets them', () => {
+    const list = [...asBuilt(), le('EZ-Bar_Curl', 3, { focus: 'Added to fill your session' }), le('Preacher_Curl', 3, { focus: 'Added: biceps short head' })];
+    const w = workout(list);
+    expect(differsFromDay(day, w, o)).toBe(false);
+    expect(differsFromDay(day, w, { ...o, keepAuto: true })).toBe(true);
+    expect(dayFromWorkout(day, w, { ...o, keepAuto: true }).exercises.map((p) => p.exerciseId))
+      .toEqual([...day.exercises.map((p) => p.exerciseId), 'EZ-Bar_Curl', 'Preacher_Curl']);
+  });
+
   it('sees no change in a day started as planned (auto supersets and their rests aside)', () => {
     expect(differsFromDay(day, workout(asBuilt()), o)).toBe(false);
     expect(dayFromWorkout(day, workout(asBuilt()), o)).toEqual(day);
