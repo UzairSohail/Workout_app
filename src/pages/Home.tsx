@@ -119,9 +119,10 @@ export function Home() {
   const planned = program ? program.days[nextDayIndex(program, finished, settings.nextDayIndex)] : undefined;
   const lastDay = program ? lastSplitDay(program, finished) : undefined;
   // Show the day the way it will start: trimmed or filled to the session size, plus the core finisher.
-  const next = useMemo(() => planned && byId.size
+  // A shared split's day is the same on both phones, so it starts as the split has it.
+  const next = useMemo(() => planned && byId.size && !program?.shareCode
     ? fitDay(planned, {
-      size: sessionSize(settings), finisher: !!settings.coreFinisher, finished, keepAll: !!program?.shareCode,
+      size: sessionSize(settings), finisher: !!settings.coreFinisher, finished,
       available: (id) => byId.has(id) && hasGear(byId.get(id), settings.missingEquipment),
     })
     : planned,
