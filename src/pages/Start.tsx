@@ -1,11 +1,12 @@
 import { cloudAvailable } from '../sync/config';
+import { syncNowMessage, useAccount } from '../sync';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
 import { db } from '../db';
 import { exerciseName, useExercises } from '../exercises';
 import { useActiveWorkout } from '../hooks';
 import { startWorkout } from '../logic/session';
-import { CalendarIcon, ChatIcon, CameraIcon, ChevronLeft, PlusIcon, SparkIcon, XIcon } from '../components/Icons';
+import { CalendarIcon, ChatIcon, CameraIcon, ChevronLeft, SyncIcon, PlusIcon, SparkIcon, XIcon } from '../components/Icons';
 import type { Workout } from '../types';
 import { toast } from '../components/UndoBar';
 import { PlanPreview } from '../components/PlanPreview';
@@ -19,6 +20,13 @@ export function StartPage() {
   const saved = useLiveQuery(() => db.savedWorkouts.orderBy('name').toArray(), []);
 
   const [open, setOpen] = useState<Workout>();
+  const account = useAccount();
+  const [syncing, setSyncing] = useState(false);
+  const syncNow = async () => {
+    setSyncing(true);
+    toast(await syncNowMessage());
+    setSyncing(false);
+  };
   const start = async () => {
     await startWorkout({}, byId);
     navigate('/workout', { replace: true });
@@ -85,6 +93,14 @@ export function StartPage() {
                 <span className="lead-ico" aria-hidden><PlusIcon /></span>
                 <span><strong>Get your partner's workout</strong><small className="muted">Type the code they shared</small></span>
               </Link>
+            </li>
+          )}
+          {account.signedIn && (
+            <li>
+              <button className="list-item" disabled={syncing} onClick={syncNow}>
+                <span className="lead-ico" aria-hidden><SyncIcon /></span>
+                <span><strong>{syncing ? 'Syncing…' : 'Sync now'}</strong><small className="muted">Get your partner's latest changes right away</small></span>
+              </button>
             </li>
           )}
           <li>
