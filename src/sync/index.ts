@@ -111,6 +111,13 @@ export async function signOutNow() {
 }
 
 export const syncAgain = () => run();
+/** Syncs now (also a partner's shared changes) and says how it went, for a Sync now button. */
+export async function syncNowMessage(): Promise<string> {
+  if (!getSyncState().uid) return 'Sign in under Settings > Account to sync.';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'No internet. It syncs when you are back online.';
+  await run();
+  return lastError || 'Synced. You have the latest changes.';
+}
 
 async function shareCall<T>(fn: (f: Fb, uid: string) => Promise<T>): Promise<T> {
   const uid = getSyncState().uid;
