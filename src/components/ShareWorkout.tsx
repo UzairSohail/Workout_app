@@ -54,7 +54,7 @@ export function ShareWorkout({ workout, onClose }: { workout: Workout; onClose: 
             <p className="share-code" aria-label="Share code">{showCode(code)}</p>
             <p className="muted small">
               Your partner taps More ways on Today, then Get your partner's workout, and types this code. "{workout.name}" goes into their saved workouts
-              with the same exercises, sets and rep ranges. They log their own weights and keep their own history.
+              with exactly these exercises in this order, with the same sets and rep ranges. They log their own weights and keep their own history.
             </p>
             <p className="muted small">
               Stays linked: swaps, added, removed or reordered exercises show on both phones, even mid-workout. Weights and reps stay your own.

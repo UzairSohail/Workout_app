@@ -289,8 +289,7 @@ export function WorkoutPage() {
                 <div>
                   {w.exercises.length > 1 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setReordering(true); }}>Reorder and supersets</button>}
                   {w.exercises.length > 0 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); saveLater(); }}>Save for later</button>}
-                  {cloudAvailable && w.exercises.length > 0 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSharing(true); }}>Share this workout</button>}
-                  {w.programId && cloudAvailable && <button className="ghost" onClick={() => navigate(`/programs/${w.programId}?share=1`)}>Share this split</button>}
+                  {cloudAvailable && w.exercises.length > 0 && <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSharing(true); }}>Share with partner</button>}
                   <button className="ghost danger" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); discard(); }}>Discard workout</button>
                 </div>
               </details>
