@@ -30,7 +30,7 @@ function usePendingChanges(program: Program): { day: Day; workout: Workout; from
   useEffect(() => {
     if (!nextDay || !byId.size) return setNext(undefined);
     let live = true;
-    buildWorkout({ program, day: nextDay }, byId).then((b) => { if (live) setNext({ dayId: nextDay.id, workout: b.workout }); });
+    buildWorkout({ program, day: nextDay, asIfOwn: true }, byId).then((b) => { if (live) setNext({ dayId: nextDay.id, workout: b.workout }); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [program, nextDay?.id, byId.size, finished?.length, settings]);
@@ -109,8 +109,8 @@ export function ShareSplit({ program, startOpen = false }: { program: Program; s
         {pending.workout.exercises.length !== pending.day.exercises.length ? (
           <>
             {pending.day.name} {when} has {pending.workout.exercises.length} exercises on this phone, but the split itself has {pending.day.exercises.length}.
-            Exercises the app adds by itself (to fill your session, catch up or finish with core) and changes you make stay on this phone,
-            so your partner only {code ? 'has' : 'will get'} the {pending.day.exercises.length} in the split.
+            Your phone adds some by itself (to fill your session, catch up or finish with core). A shared split is the same workout on both phones,
+            so those aren't added to it. Put all {pending.workout.exercises.length} in the split to keep them for both of you.
           </>
         ) : (
           <>

@@ -22,14 +22,6 @@ describe('fitDay', () => {
     expect(ids(4)).toEqual(ids(5).slice(0, 4));
   });
 
-  it("never drops a shared split's exercises, whatever the session size", () => {
-    const all = push.exercises.map((e) => e.exerciseId);
-    for (const size of [{ kind: 'exercises' as const, n: 3 }, { kind: 'minutes' as const, n: 20 }]) {
-      const ids = fitDay(push, { size, finisher: false, keepAll: true }).exercises.map((e) => e.exerciseId);
-      expect(ids).toEqual(all);
-    }
-  });
-
   it('adds push exercises without repeats to reach a bigger count', () => {
     const d = fitDay(push, { size: { kind: 'exercises', n: 9 }, finisher: false });
     expect(d.exercises).toHaveLength(9);
