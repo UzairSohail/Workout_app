@@ -193,7 +193,7 @@ export async function buildWorkout(opts: StartOptions, byId: Map<string, Exercis
     }
     // Fit the day to the session size the user picked, and add the core finisher if they want it.
     if (!opts.generated) {
-      const fitted = fitDay(day, { size: sessionSize(settings), finisher: !!settings.coreFinisher, available, finished });
+      const fitted = fitDay(day, { size: sessionSize(settings), finisher: !!settings.coreFinisher, available, finished, keepAll: !!opts.program?.shareCode });
       addedNote = new Set(fitted.exercises.filter((e) => e.added).map((e) => e.exerciseId));
       day = fitted;
     }
