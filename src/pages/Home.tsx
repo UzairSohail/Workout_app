@@ -119,15 +119,14 @@ export function Home() {
   const planned = program ? program.days[nextDayIndex(program, finished, settings.nextDayIndex)] : undefined;
   const lastDay = program ? lastSplitDay(program, finished) : undefined;
   // Show the day the way it will start: trimmed or filled to the session size, plus the core finisher.
-  // A shared split's day is the same on both phones, so it starts as the split has it.
-  const next = useMemo(() => planned && byId.size && !program?.shareCode
+  const next = useMemo(() => planned && byId.size
     ? fitDay(planned, {
       size: sessionSize(settings), finisher: !!settings.coreFinisher, finished,
       available: (id) => byId.has(id) && hasGear(byId.get(id), settings.missingEquipment),
     })
     : planned,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [planned, program?.shareCode, byId, finished, settings.sessionSize, settings.sessionExercises, settings.sessionMinutes, settings.coreFinisher, settings.missingEquipment]);
+  [planned, byId, finished, settings.sessionSize, settings.sessionExercises, settings.sessionMinutes, settings.coreFinisher, settings.missingEquipment]);
   // Finished the split's last day: offer a workout for whatever this round skipped before it starts over.
   const roundCatchUp = useMemo(() => program && byId.size
     ? splitCatchUp(program, finished, byId, {
