@@ -145,8 +145,6 @@ export type StartOptions = {
   /** generated: a one-off day built from history, which already handles rotation and missed areas. */
   generated?: boolean;
   notes?: Map<string, string>;
-  /** Build a shared split's day the way this phone would for a split of its own (fill-ins, finisher, catch-up). */
-  asIfOwn?: boolean;
 };
 
 /** A workout ready to start, plus the program to save if exercises were rotated. Writes nothing. */
@@ -193,10 +191,10 @@ export async function buildWorkout(opts: StartOptions, byId: Map<string, Exercis
         rotatedProgram = { ...opts.program, days: opts.program.days.map((d) => (d.id === day.id ? day : d)) };
       }
     }
-    // A split shared with a partner is the same workout on both phones: nothing is trimmed, filled or added per phone.
-    const shared = !!opts.program?.shareCode && !opts.asIfOwn;
+    // Every split day, shared or not, is built from this phone's own settings: session size, core finisher, catch-up.
+    // Sharing the exact workout is "Share with partner", which starts from a copy (copyOf) and isn't refitted.
     // Fit the day to the session size the user picked, and add the core finisher if they want it.
-    if (!opts.generated && !shared) {
+    if (!opts.generated) {
       const fitted = fitDay(day, { size: sessionSize(settings), finisher: !!settings.coreFinisher, available, finished });
       addedNote = new Set(fitted.exercises.filter((e) => e.added).map((e) => e.exerciseId));
       day = fitted;
@@ -204,7 +202,7 @@ export async function buildWorkout(opts: StartOptions, byId: Map<string, Exercis
     const rotatedNote = new Map(rotations.map((r) => [r.to.id,
       `New for the next few weeks: replaces ${byId.get(r.from)?.name ?? r.from} after 5 weeks, same muscle area`]));
     // If the last workout of this kind missed part of a muscle, do that part first (or add it) today.
-    const last = settings.catchUp === false || opts.generated || shared ? undefined : lastSimilar(day.exercises, finished);
+    const last = settings.catchUp === false || opts.generated ? undefined : lastSimilar(day.exercises, finished);
     const caughtUp: CatchUpExercise[] = last
       ? applyCatchUp(day.exercises, missedTargets(day.exercises, last), last.name, available)
       : day.exercises;

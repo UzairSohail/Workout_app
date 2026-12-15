@@ -14,10 +14,20 @@ const byId = new Proxy(new Map<string, Exercise>(), {
 }) as unknown as Map<string, Exercise>;
 
 describe('a shared split day', () => {
-  it('starts exactly as the split has it, whatever this phone would add', async () => {
+  it("is built from this phone's own settings, like a split of its own", async () => {
     await updateSettings({ sessionSize: 'exercises', sessionExercises: 10, coreFinisher: true });
     const ids = (p: Program) => buildWorkout({ program: p, day: push }, byId).then((b) => b.workout.exercises.map((e) => e.exerciseId));
     expect((await ids(own)).length).toBeGreaterThan(push.exercises.length);
-    expect(await ids({ ...own, shareCode: 'ABCD2345' })).toEqual(push.exercises.map((e) => e.exerciseId));
+    expect((await ids({ ...own, shareCode: 'ABCD2345' })).length).toBe((await ids(own)).length);
+  });
+});
+
+describe('a workout shared with Share with partner', () => {
+  it('starts with the exact exercises, order and sets, whatever the partner\'s settings', async () => {
+    await updateSettings({ sessionSize: 'exercises', sessionExercises: 3, coreFinisher: true, warmups: false });
+    const mine = (await buildWorkout({ program: { ...own, id: 'mine2' }, day: push }, byId)).workout;
+    const theirs = (await buildWorkout({ copyOf: { ...mine, shareCode: 'WXYZ2345' } }, byId)).workout;
+    const shape = (w: typeof mine) => w.exercises.map((e) => [e.exerciseId, e.sets.filter((s) => s.type !== 'warmup').length]);
+    expect(shape(theirs)).toEqual(shape(mine));
   });
 });

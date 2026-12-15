@@ -6,16 +6,14 @@ import { useActiveWorkout, useFinished, useSettings } from '../hooks';
 import { clearDayDraft, draftFor, useDayDraft } from '../logic/dayDraft';
 import { dayOptions, differsFromDay, programWithDay, saveDayToSplit } from '../logic/dayToSplit';
 import { nextDayIndex } from '../logic/generator';
-import { buildWorkout } from '../logic/session';
 import { shareSplit, unshareSplit, useAccount } from '../sync';
 import { showCode } from '../sync/share';
 import type { Day, Program, Workout } from '../types';
 import { toast } from './UndoBar';
 
 /**
- * What a day of this split will look like on this phone (in the workout going on now, in the preview from Today,
- * or as Today's Start builds it) when that differs from the day in the split. A partner's phone only gets the
- * split, so edits, fill-ins, catch-up additions and the core finisher seen here don't reach them until put in it.
+ * Changes made to a day of this split for one session (in the preview from Today, or in the workout going on now).
+ * They live only in that session on this phone, so the shared split doesn't have them until they're put in it.
  */
 function usePendingChanges(program: Program): { day: Day; workout: Workout; fromDraft: boolean } | undefined {
   const settings = useSettings();
@@ -23,26 +21,14 @@ function usePendingChanges(program: Program): { day: Day; workout: Workout; from
   const finished = useFinished();
   const active = useActiveWorkout();
   const stored = useDayDraft();
-  const [next, setNext] = useState<{ dayId: string; workout: Workout }>();
-  const isActive = settings.activeProgramId === program.id;
-  const nextDay = isActive && finished ? program.days[nextDayIndex(program, finished, settings.nextDayIndex)] : undefined;
-  // Today's next day as Start would build it, for when nothing was changed by hand.
-  useEffect(() => {
-    if (!nextDay || !byId.size) return setNext(undefined);
-    let live = true;
-    buildWorkout({ program, day: nextDay, asIfOwn: true }, byId).then((b) => { if (live) setNext({ dayId: nextDay.id, workout: b.workout }); });
-    return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [program, nextDay?.id, byId.size, finished?.length, settings]);
   const pick = (w: Workout | undefined, dayId: string | undefined, fromDraft: boolean) => {
     const day = w && program.days.find((d) => d.id === dayId);
     if (!w || !day || !byId.size) return undefined;
-    return differsFromDay(day, w, dayOptions(day, settings, byId, program.builtIn, true)) ? { day, workout: w, fromDraft } : undefined;
+    return differsFromDay(day, w, dayOptions(day, settings, byId, program.builtIn)) ? { day, workout: w, fromDraft } : undefined;
   };
   if (active && active.programId === program.id) return pick(active, active.dayId, false);
   const draft = stored && draftFor(stored, program.id, stored.dayId, finished);
-  if (draft) return pick(draft.workout, draft.dayId, true);
-  return pick(next?.workout, next?.dayId, true);
+  return pick(draft?.workout, draft?.dayId, true);
 }
 
 /** Share a split with a partner: same exercises on both phones, each person's logs and weights stay their own. */
@@ -106,25 +92,15 @@ export function ShareSplit({ program, startOpen = false }: { program: Program; s
   const keepChanges = pending && !program.builtIn && a.signedIn && (
     <div className="notice">
       <p className="small" style={{ margin: 0 }}>
-        {pending.workout.exercises.length !== pending.day.exercises.length ? (
-          <>
-            {pending.day.name} {when} has {pending.workout.exercises.length} exercises on this phone, but the split itself has {pending.day.exercises.length}.
-            Your phone adds some by itself (to fill your session, catch up or finish with core). A shared split is the same workout on both phones,
-            so those aren't added to it. Put all {pending.workout.exercises.length} in the split to keep them for both of you.
-          </>
-        ) : (
-          <>
-            You changed {pending.day.name} {when}, but only on this phone. The split itself still has the old {pending.day.name},
-            so that's what your partner {code ? 'has' : 'will get'}.
-          </>
-        )}
+        You changed {pending.day.name} {when}, but only for that one session on this phone. The split itself still has the old {pending.day.name},
+        so that's what your partner {code ? 'has' : 'will get'}.
       </p>
       <button className="wide" disabled={busy} onClick={() => act(async () => {
-        if (!(await saveDayToSplit(program.id, pending.day.id, pending.workout, settings, byId, true))) return;
+        if (!(await saveDayToSplit(program.id, pending.day.id, pending.workout, settings, byId))) return;
         if (pending.fromDraft) clearDayDraft();
         toast(code ? `${pending.day.name} updated. Your partner gets it on their next sync.` : `${pending.day.name} updated in the split.`);
       })}>
-        Put {pending.day.name} as it is here in the split
+        Put my {pending.day.name} changes in the split
       </button>
     </div>
   );
@@ -159,7 +135,7 @@ export function ShareSplit({ program, startOpen = false }: { program: Program; s
             You'll both train with the same exercises and keep your own workouts, weights and progress.
           </p>
           <button className="wide" disabled={busy} onClick={() => act(async () => {
-            const id = await ownCopy(pending ? programWithDay(program, pending.day.id, pending.workout, dayOptions(pending.day, settings, byId, true, true)) : program);
+            const id = await ownCopy(pending ? programWithDay(program, pending.day.id, pending.workout, dayOptions(pending.day, settings, byId, true)) : program);
             if (pending?.fromDraft) clearDayDraft();
             await shareSplit(id);
             navigate(`/programs/${id}?share=1`, { replace: true });
