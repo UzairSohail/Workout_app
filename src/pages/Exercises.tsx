@@ -6,7 +6,7 @@ import { MuscleTags } from '../components/MuscleTags';
 import { ExerciseFilters, filterExercises, MyGearToggle } from '../components/ExercisePicker';
 import { useSettings } from '../hooks';
 import { PlusIcon } from '../components/Icons';
-import { cap, useExercises } from '../exercises';
+import { cap, singleMuscle, useExercises } from '../exercises';
 
 export function Exercises() {
   const { all, loading, error } = useExercises();
@@ -53,7 +53,7 @@ export function Exercises() {
       {results.length > limit && <button className="secondary wide" onClick={() => setLimit(limit + 50)}>Show more</button>}
       {!loading && q.trim() && (
         <Link className="button secondary wide create-it"
-          to={`/exercises/new?${new URLSearchParams({ name: nameFromQuery(q), ...(muscle ? { muscle } : {}) })}`}>
+          to={`/exercises/new?${new URLSearchParams({ name: nameFromQuery(q), ...(singleMuscle(muscle) ? { muscle: singleMuscle(muscle) } : {}) })}`}>
           Can't find it? Create “{nameFromQuery(q)}”
         </Link>
       )}

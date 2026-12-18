@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EQUIPMENT, MUSCLES, cap, useExercises } from '../exercises';
+import { EQUIPMENT, MUSCLE_FILTER_GROUPS, cap, groupFilterValue, muscleFilterGroup, musclesForFilter, singleMuscle, useExercises } from '../exercises';
 import { useFinished, useSettings } from '../hooks';
 import { hasGear } from '../logic/equipment';
 import { freshAlternatives, sameAreaAlternatives } from '../logic/variety';
@@ -63,9 +63,10 @@ function filterWords(all: Exercise[], words: string[], muscle: string, equipment
     if (names.some((n) => matches(n, words, joined))) return 2;
     return 3;
   };
+  const muscles = musclesForFilter(muscle);
   const list = all.filter((e) => {
     if (strengthOnly && !e.custom && !STRENGTH.has(e.category)) return false;
-    if (muscle && !e.primaryMuscles.includes(muscle)) return false;
+    if (muscles.length && !muscles.some((m) => e.primaryMuscles.includes(m))) return false;
     if (equipment && e.equipment !== equipment) return false;
     if (!hasGear(e, missing)) return false;
     if (!words.length) return true;
@@ -88,6 +89,7 @@ export function ExerciseFilters({ q, setQ, muscle, setMuscle, equipment, setEqui
   muscle: string; setMuscle: (v: string) => void;
   equipment: string; setEquipment: (v: string) => void;
 }) {
+  const group = muscleFilterGroup(muscle);
   return (
     <div className="filters">
       <label className="search-field">
@@ -95,15 +97,23 @@ export function ExerciseFilters({ q, setQ, muscle, setMuscle, equipment, setEqui
         <input type="search" aria-label="Search exercises" placeholder="Search exercises" value={q} onChange={(e) => setQ(e.target.value)} />
       </label>
       <div className="row">
-        <select value={muscle} onChange={(e) => setMuscle(e.target.value)}>
+        <select aria-label="Muscle group" value={group?.key ?? ''} onChange={(e) => setMuscle(groupFilterValue(e.target.value))}>
           <option value="">All muscles</option>
-          {MUSCLES.map((m) => <option key={m} value={m}>{cap(m)}</option>)}
+          {MUSCLE_FILTER_GROUPS.map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}
         </select>
         <select value={equipment} onChange={(e) => setEquipment(e.target.value)}>
           <option value="">All equipment</option>
           {EQUIPMENT.map((m) => <option key={m} value={m}>{cap(m)}</option>)}
         </select>
       </div>
+      {group && group.muscles.length > 1 && (
+        <div className="chips muscle-chips" role="group" aria-label={`${group.label} muscles`}>
+          <button type="button" className={`chip${muscle === group.key ? ' on' : ''}`} aria-pressed={muscle === group.key} onClick={() => setMuscle(group.key)}>All {group.label.toLowerCase()}</button>
+          {group.muscles.map((m) => (
+            <button key={m.muscle} type="button" className={`chip${muscle === m.muscle ? ' on' : ''}`} aria-pressed={muscle === m.muscle} onClick={() => setMuscle(m.muscle)}>{m.label}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -181,7 +191,7 @@ export function ExercisePicker({ onPick, onClose, title = 'Add exercise', initia
           <button className="ghost" onClick={() => setCreating(false)}>Back</button>
         </div>
         <div className="modal-body">
-          <CustomExerciseForm initialName={nameFromQuery(q)} initialMuscle={muscle} onSaved={onPick} />
+          <CustomExerciseForm initialName={nameFromQuery(q)} initialMuscle={singleMuscle(muscle)} onSaved={onPick} />
         </div>
       </div>
     );
