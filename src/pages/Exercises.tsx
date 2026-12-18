@@ -6,7 +6,8 @@ import { MuscleTags } from '../components/MuscleTags';
 import { ExerciseFilters, filterExercises, MyGearToggle } from '../components/ExercisePicker';
 import { useSettings } from '../hooks';
 import { PlusIcon } from '../components/Icons';
-import { cap, singleMuscle, useExercises } from '../exercises';
+import { cap, useExercises } from '../exercises';
+import { singleMuscle } from '../logic/muscleFilter';
 
 export function Exercises() {
   const { all, loading, error } = useExercises();

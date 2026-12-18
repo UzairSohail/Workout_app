@@ -65,51 +65,6 @@ export const MUSCLES = [
   'abdominals', 'quadriceps', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors', 'neck',
 ];
 
-/**
- * Muscle filter: pick a body area first, then one of its muscles. A group's key ("legs") filters to
- * every muscle in it; a muscle ("calves") filters to just that one.
- */
-export const MUSCLE_FILTER_GROUPS: { key: string; label: string; muscles: { muscle: string; label: string }[] }[] = [
-  { key: 'chest', label: 'Chest', muscles: [{ muscle: 'chest', label: 'Chest' }] },
-  { key: 'shoulders', label: 'Shoulders', muscles: [{ muscle: 'shoulders', label: 'Shoulders' }] },
-  { key: 'back', label: 'Back', muscles: [
-    { muscle: 'lats', label: 'Lats' }, { muscle: 'middle back', label: 'Middle back' },
-    { muscle: 'lower back', label: 'Lower back' }, { muscle: 'traps', label: 'Traps' },
-  ] },
-  { key: 'arms', label: 'Arms', muscles: [
-    { muscle: 'biceps', label: 'Biceps' }, { muscle: 'triceps', label: 'Triceps' }, { muscle: 'forearms', label: 'Forearms' },
-  ] },
-  { key: 'legs', label: 'Legs', muscles: [
-    { muscle: 'quadriceps', label: 'Quads' }, { muscle: 'hamstrings', label: 'Hamstrings' }, { muscle: 'glutes', label: 'Glutes' },
-    { muscle: 'calves', label: 'Calves' }, { muscle: 'adductors', label: 'Inner thighs' }, { muscle: 'abductors', label: 'Outer thighs' },
-  ] },
-  { key: 'core', label: 'Abs', muscles: [{ muscle: 'abdominals', label: 'Abs' }] },
-  { key: 'neck', label: 'Neck', muscles: [{ muscle: 'neck', label: 'Neck' }] },
-];
-
-/** The filter group a muscle filter value belongs to: the group itself, or the group holding that muscle. */
-export const muscleFilterGroup = (value: string) =>
-  MUSCLE_FILTER_GROUPS.find((g) => g.key === value) ?? MUSCLE_FILTER_GROUPS.find((g) => g.muscles.some((m) => m.muscle === value));
-
-/** The value to filter by when a group is picked: a one-muscle group filters by that muscle. */
-export const groupFilterValue = (key: string) => {
-  const group = MUSCLE_FILTER_GROUPS.find((g) => g.key === key);
-  return group?.muscles.length === 1 ? group.muscles[0].muscle : key;
-};
-
-/** A single library muscle for forms that need one ('' for a whole group). */
-export const singleMuscle = (value: string) => {
-  const muscles = musclesForFilter(value);
-  return muscles.length === 1 ? muscles[0] : '';
-};
-
-/** The library muscles a muscle filter value (a group key or a single muscle) lets through. */
-export function musclesForFilter(value: string): string[] {
-  if (!value) return [];
-  const group = MUSCLE_FILTER_GROUPS.find((g) => g.key === value);
-  return group ? group.muscles.map((m) => m.muscle) : [value];
-}
-
 export const EQUIPMENT = [
   'barbell', 'dumbbell', 'cable', 'machine', 'body only', 'kettlebells', 'bands', 'e-z curl bar',
   'medicine ball', 'exercise ball', 'foam roll', 'other',
