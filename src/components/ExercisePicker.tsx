@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { EQUIPMENT, MUSCLE_FILTER_GROUPS, cap, groupFilterValue, muscleFilterGroup, musclesForFilter, singleMuscle, useExercises } from '../exercises';
+import { EQUIPMENT, cap, useExercises } from '../exercises';
+import { MUSCLE_FILTER_GROUPS, groupFilterValue, matchesMuscleFilter, muscleFilterGroup, singleMuscle } from '../logic/muscleFilter';
 import { useFinished, useSettings } from '../hooks';
 import { hasGear } from '../logic/equipment';
 import { freshAlternatives, sameAreaAlternatives } from '../logic/variety';
@@ -63,10 +64,9 @@ function filterWords(all: Exercise[], words: string[], muscle: string, equipment
     if (names.some((n) => matches(n, words, joined))) return 2;
     return 3;
   };
-  const muscles = musclesForFilter(muscle);
   const list = all.filter((e) => {
     if (strengthOnly && !e.custom && !STRENGTH.has(e.category)) return false;
-    if (muscles.length && !muscles.some((m) => e.primaryMuscles.includes(m))) return false;
+    if (!matchesMuscleFilter(e, muscle)) return false;
     if (equipment && e.equipment !== equipment) return false;
     if (!hasGear(e, missing)) return false;
     if (!words.length) return true;
@@ -106,11 +106,11 @@ export function ExerciseFilters({ q, setQ, muscle, setMuscle, equipment, setEqui
           {EQUIPMENT.map((m) => <option key={m} value={m}>{cap(m)}</option>)}
         </select>
       </div>
-      {group && group.muscles.length > 1 && (
+      {group && group.parts.length > 1 && (
         <div className="chips muscle-chips" role="group" aria-label={`${group.label} muscles`}>
           <button type="button" className={`chip${muscle === group.key ? ' on' : ''}`} aria-pressed={muscle === group.key} onClick={() => setMuscle(group.key)}>All {group.label.toLowerCase()}</button>
-          {group.muscles.map((m) => (
-            <button key={m.muscle} type="button" className={`chip${muscle === m.muscle ? ' on' : ''}`} aria-pressed={muscle === m.muscle} onClick={() => setMuscle(m.muscle)}>{m.label}</button>
+          {group.parts.map((p) => (
+            <button key={p.key} type="button" className={`chip${muscle === p.key ? ' on' : ''}`} aria-pressed={muscle === p.key} onClick={() => setMuscle(p.key)}>{p.label}</button>
           ))}
         </div>
       )}
@@ -207,7 +207,7 @@ export function ExercisePicker({ onPick, onClose, title = 'Add exercise', initia
       {initialMuscle && (
         <label className="toggle">
           <input type="checkbox" checked={muscle === initialMuscle} onChange={(e) => setMuscle(e.target.checked ? initialMuscle : '')} />
-          Only {cap(initialMuscle)} exercises
+          Only {muscleFilterGroup(initialMuscle)?.parts.find((p) => p.key === initialMuscle)?.label ?? cap(initialMuscle)} exercises
         </label>
       )}
       <MyGearToggle missing={missingEquipment} on={mine} setOn={setMine} />
