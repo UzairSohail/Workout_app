@@ -2,6 +2,7 @@ import { linkWorkout } from '../sync/share';
 import { db, getProgramState, getSettings, uid } from '../db';
 import type { Day, Exercise, ExerciseNote, LoggedExercise, LoggedSet, LogMode, PlannedExercise, Program, ProgramState, SchemeKind, Settings, Workout } from '../types';
 import { suggest } from './progression';
+import { isAssisted } from './assisted';
 import { advance, completeDay, emptyLift, GZCL_STAGES, liftKey, prescribe } from './schemes';
 import { countedSets, LOWER_BODY } from './stats';
 import { applyCatchUp, lastSimilar, missedTargets, type CatchUpExercise } from './catchUp';
@@ -46,6 +47,7 @@ export function suggestionFor(
     incrementFor(ex, settings),
     settings.units,
     history.length ? null : startingWeight(ex, settings, le.repMin, le.repMax),
+    isAssisted(le.exerciseId, ex),
   );
 }
 

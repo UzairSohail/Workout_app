@@ -31,6 +31,8 @@ export function suggest(
   units: Units,
   /** kg estimate for a first session, from the user's profile. */
   start?: number | null,
+  /** Assisted exercise (assisted pull-up, dip machine): the weight is help, so progress means less of it. */
+  assisted = false,
 ): Suggestion {
   const sessions = history.map((h) => countedSets(h.sets)).filter((s) => s.length > 0);
   if (sessions.length === 0) {
@@ -40,11 +42,15 @@ export function suggest(
         message: `Suggested start: ${fmt(toDisplay(start, units))} ${units}, based on your profile. Too light or too heavy? Change it and the app adjusts next time.`,
       };
     }
+    if (assisted) {
+      return { kind: 'new', weight: null, reps: repMin, message: `First time: pick the assistance that lets you do ${repMin}–${repMax} reps. More assistance makes it easier.` };
+    }
     return { kind: 'new', weight: null, reps: repMin, message: `First time: pick a weight you can do for ${repMin}–${repMax} reps.` };
   }
   const last = sessions[0];
   const feel = history.find((h) => countedSets(h.sets).length > 0)?.feel;
-  const top = Math.max(...last.map((s) => s.weight));
+  // For assisted work the "top" set is the one with the least help.
+  const top = assisted ? Math.min(...last.map((s) => s.weight)) : Math.max(...last.map((s) => s.weight));
   const topSets = last.filter((s) => s.weight === top);
   const minReps = Math.min(...topSets.map((s) => s.reps));
 
@@ -64,6 +70,7 @@ export function suggest(
   }
 
   const topDisplay = toDisplay(top, units);
+  if (assisted) return suggestAssisted(sessions, top, topDisplay, minReps, repMin, repMax, increment, units, feel);
   if (minReps >= repMax && feel === 'hard') {
     return {
       kind: 'hold',
@@ -111,6 +118,77 @@ export function suggest(
       ? `Last time felt hard. Stay at ${fmt(topDisplay)} ${units} and match ${target} reps per set.`
       : `Stay at ${fmt(topDisplay)} ${units} and aim for ${target} reps per set.`,
   };
+}
+
+/** Same rules as `suggest`, turned around: going up means less assistance, scaling back means more. */
+function suggestAssisted(
+  sessions: { weight: number; reps: number }[][],
+  top: number,
+  topDisplay: number,
+  minReps: number,
+  repMin: number,
+  repMax: number,
+  increment: number,
+  units: Units,
+  feel: LoggedExercise['feel'],
+): Suggestion {
+  const at = `${fmt(topDisplay)} ${units} assistance`;
+  if (minReps >= repMax && feel === 'hard') {
+    return { kind: 'hold', weight: top, reps: repMax, message: `You hit ${repMax} reps, but it felt hard. Stay at ${at} until it feels solid, then take some off.` };
+  }
+  if (minReps >= repMax || (feel === 'easy' && minReps >= repMin)) {
+    const next = Math.max(0, roundTo(topDisplay - increment, increment));
+    const to = next > 0 ? `Drop the assistance to ${fmt(next)} ${units}.` : 'Try it with no assistance.';
+    return {
+      kind: 'increase',
+      weight: fromDisplay(next, units),
+      reps: repMin,
+      message: minReps < repMax ? `Last time felt easy at ${at}. ${to}` : `You hit ${repMax} reps on every set. ${to}`,
+    };
+  }
+  if (minReps < repMin) {
+    const next = moreHelp(sessions.slice(1, 6), top, minReps, repMin, increment, units);
+    return {
+      kind: 'deload',
+      weight: fromDisplay(next, units),
+      reps: repMin,
+      message: `${minReps} reps at ${at} is under ${repMin}. Go back to ${fmt(next)} ${units} assistance, and it comes off again once you get ${repMax} on every set.`,
+    };
+  }
+  const target = Math.min(repMax, Math.max(repMin, feel === 'hard' ? minReps : minReps + 1));
+  return {
+    kind: 'hold',
+    weight: top,
+    reps: target,
+    message: feel === 'hard'
+      ? `Last time felt hard. Stay at ${at} and match ${target} reps per set.`
+      : `Stay at ${at} and aim for ${target} reps per set.`,
+  };
+}
+
+/**
+ * Assisted version of scaleBack: the most recent session with more help where every set reached repMin,
+ * or else one increment more (about 10% more when the reps were far off). Returns display units.
+ */
+function moreHelp(
+  earlier: { weight: number; reps: number }[][],
+  top: number,
+  minReps: number,
+  repMin: number,
+  increment: number,
+  units: Units,
+): number {
+  const topDisplay = toDisplay(top, units);
+  const oneUp = roundTo(topDisplay + increment, increment);
+  for (const s of earlier) {
+    const w = Math.min(...s.map((x) => x.weight));
+    if (w <= top) continue;
+    if (s.filter((x) => x.weight === w).every((x) => x.reps >= repMin)) {
+      return Math.max(oneUp, roundTo(toDisplay(w, units), increment));
+    }
+  }
+  const farOff = minReps < repMin * 0.6;
+  return farOff ? Math.max(oneUp, roundTo(topDisplay * 1.1, increment)) : oneUp;
 }
 
 /**

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db';
 import { ALIASES, EQUIPMENT_FIXES, EXTRA_EXERCISES, INSTRUCTIONS, RENAMES, SIMILAR_PHOTOS } from './data/extraExercises';
 import type { Exercise } from './types';
+import { noteAssisted } from './logic/assisted';
 
 /** Pinned commit of github.com/yuhonas/free-exercise-db (public domain). Keep in sync with scripts/build-exercises.mjs. */
 export const FEDB_COMMIT = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
@@ -56,6 +57,7 @@ export function useExercises() {
   return useMemo(() => {
     const all = [...(custom ?? []), ...(library ?? [])];
     const byId = new Map(all.map((e) => [e.id, e]));
+    noteAssisted(all);
     return { all, byId, loading: (!library || !custom) && !error, error };
   }, [library, custom, error]);
 }

@@ -12,6 +12,7 @@ import { daysAgo, weekStart } from './progress';
 import { workoutPrs } from './records';
 import { compareWorkouts, durationMs, previousLike } from './summary';
 import { countedSets, e1rm } from './stats';
+import { isAssisted } from './assisted';
 import { MOVES, mainTargets } from './targets';
 import { hasGear } from './equipment';
 import { fmt, fromDisplay, roundTo, toDisplay } from './units';
@@ -36,7 +37,8 @@ export function setsText(le: LoggedExercise, units: Units): string {
   if (!sets.length) return 'no sets';
   if (le.mode === 'time') return sets.map((s) => `${s.reps}s`).join(', ');
   if (sets.every((s) => !s.weight)) return `${sets.map((s) => s.reps).join(', ')} reps`;
-  return sets.map((s) => `${fmt(toDisplay(s.weight, units))}×${s.reps}`).join(', ');
+  const text = sets.map((s) => `${fmt(toDisplay(s.weight, units))}×${s.reps}`).join(', ');
+  return isAssisted(le.exerciseId) ? `${text} (weight is assistance: less is harder)` : text;
 }
 
 function exerciseLine(le: LoggedExercise, name: string, units: Units): string {
@@ -336,7 +338,7 @@ export function checkInFacts(
 
   // Most-trained lifts and their best estimated 1RM per week, to spot plateaus.
   const counts = new Map<string, number>();
-  for (const w of recent) for (const e of w.exercises) if (e.mode !== 'time' && countedSets(e.sets).some((s) => s.weight > 0)) counts.set(e.exerciseId, (counts.get(e.exerciseId) ?? 0) + 1);
+  for (const w of recent) for (const e of w.exercises) if (e.mode !== 'time' && !isAssisted(e.exerciseId) && countedSets(e.sets).some((s) => s.weight > 0)) counts.set(e.exerciseId, (counts.get(e.exerciseId) ?? 0) + 1);
   const top = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id]) => id);
   const lifts = top.map((id) => {
     const best = weeks.map((ws) => {

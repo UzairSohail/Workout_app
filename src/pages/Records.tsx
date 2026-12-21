@@ -33,7 +33,10 @@ export function RecordsPage() {
       if (r.maxWeight > 0) out.push(`Heaviest: ${w(r.maxWeight)}`);
       return out;
     }
-    if (r.maxWeight > 0) {
+    if (r.assisted) {
+      out.push(`Least assistance: ${w(r.maxWeight)} × ${r.maxWeightReps}${r.maxWeightDate ? ` · ${fmtDate(r.maxWeightDate)}` : ''}`);
+      out.push(`Most reps: ${r.maxReps}`);
+    } else if (r.maxWeight > 0) {
       out.push(`Heaviest: ${w(r.maxWeight)} × ${r.maxWeightReps}${r.maxWeightDate ? ` · ${fmtDate(r.maxWeightDate)}` : ''}`);
       out.push(`Best est. 1RM: ${w(r.bestE1rm)}`);
       out.push(`Best session volume: ${w(r.maxVolume)}`);

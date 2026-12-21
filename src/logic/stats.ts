@@ -1,4 +1,5 @@
 import type { LoggedSet, Workout } from '../types';
+import { isAssisted } from './assisted';
 
 export const LOWER_BODY = new Set([
   'quadriceps', 'hamstrings', 'glutes', 'calves', 'adductors', 'abductors', 'lower back',
@@ -23,11 +24,12 @@ export function setVolume(sets: LoggedSet[]): number {
 }
 
 export function workoutVolume(w: Workout): number {
-  // Timed sets store seconds in reps, so they don't count toward volume.
-  return w.exercises.reduce((acc, e) => acc + (e.mode === 'time' ? 0 : setVolume(e.sets) * (e.perSide ? 2 : 1)), 0);
+  // Timed sets store seconds in reps, and assisted weight is help, so neither counts toward volume.
+  return w.exercises.reduce((acc, e) => acc + (e.mode === 'time' || isAssisted(e.exerciseId) ? 0 : setVolume(e.sets) * (e.perSide ? 2 : 1)), 0);
 }
 
 export interface Records {
+  /** Heaviest weight; for an assisted exercise the least assistance (Infinity before any set). */
   maxWeight: number;
   maxWeightReps: number;
   bestE1rm: number;
@@ -37,6 +39,8 @@ export interface Records {
   bestE1rmDate?: number;
   maxRepsDate?: number;
   maxVolumeDate?: number;
+  /** Assisted exercise: less weight is better, and 1RM and volume aren't tracked. */
+  assisted?: boolean;
 }
 
 export const emptyRecords = (): Records => ({
@@ -45,18 +49,20 @@ export const emptyRecords = (): Records => ({
 
 /** Personal records for one exercise across the given (finished) workouts. */
 export function recordsFor(exerciseId: string, workouts: Workout[]): Records {
-  const r = emptyRecords();
+  const assisted = isAssisted(exerciseId);
+  const r = assisted ? { ...emptyRecords(), maxWeight: Infinity, assisted } : emptyRecords();
   for (const w of workouts) {
     for (const e of w.exercises) {
       if (e.exerciseId !== exerciseId) continue;
       const sets = countedSets(e.sets);
       for (const s of sets) {
-        if (s.weight > r.maxWeight || (s.weight === r.maxWeight && s.reps > r.maxWeightReps)) {
+        const better = assisted ? s.weight < r.maxWeight : s.weight > r.maxWeight;
+        if (better || (s.weight === r.maxWeight && s.reps > r.maxWeightReps)) {
           r.maxWeight = s.weight;
           r.maxWeightReps = s.reps;
           r.maxWeightDate = w.startedAt;
         }
-        const est = e1rm(s.weight, s.reps);
+        const est = assisted ? 0 : e1rm(s.weight, s.reps);
         if (est > r.bestE1rm) {
           r.bestE1rm = est;
           r.bestE1rmDate = w.startedAt;
@@ -66,7 +72,7 @@ export function recordsFor(exerciseId: string, workouts: Workout[]): Records {
           r.maxRepsDate = w.startedAt;
         }
       }
-      const vol = sets.reduce((a, s) => a + s.weight * s.reps, 0);
+      const vol = assisted ? 0 : sets.reduce((a, s) => a + s.weight * s.reps, 0);
       if (vol > r.maxVolume) {
         r.maxVolume = vol;
         r.maxVolumeDate = w.startedAt;
@@ -76,17 +82,21 @@ export function recordsFor(exerciseId: string, workouts: Workout[]): Records {
   return r;
 }
 
-export type PrKind = 'weight' | 'e1rm' | 'reps';
+export type PrKind = 'weight' | 'e1rm' | 'reps' | 'assist';
 
 /**
  * Which records a single set beats, compared with previous records.
  * A first-ever set is not counted as a PR. Bodyweight sets only count rep PRs.
+ * Assisted exercises count less assistance, or more reps at the least assistance so far.
  */
 export function setPrs(set: LoggedSet, prev: Records, hasHistory: boolean): PrKind[] {
   if (!hasHistory || !set.done || set.type === 'warmup' || !set.reps) return [];
   const weight = set.weight ?? 0;
   const out: PrKind[] = [];
-  if (weight > 0) {
+  if (prev.assisted) {
+    if (weight < prev.maxWeight - 1e-9) out.push('assist');
+    else if (Math.abs(weight - prev.maxWeight) < 1e-9 && set.reps > prev.maxWeightReps) out.push('reps');
+  } else if (weight > 0) {
     if (weight > prev.maxWeight + 1e-9) out.push('weight');
     if (e1rm(weight, set.reps) > prev.bestE1rm + 1e-9) out.push('e1rm');
   } else if (set.reps > prev.maxReps) {
@@ -103,7 +113,12 @@ export function sessionPrs(sets: LoggedSet[], prev: Records, hasHistory: boolean
   const r = { ...prev };
   return sets.map((s) => {
     const prs = setPrs(s, r, hasHistory);
-    if (s.done && s.type !== 'warmup' && s.reps) {
+    if (s.done && s.type !== 'warmup' && s.reps && r.assisted) {
+      const weight = s.weight ?? 0;
+      if (weight < r.maxWeight - 1e-9) { r.maxWeight = weight; r.maxWeightReps = s.reps; }
+      else if (Math.abs(weight - r.maxWeight) < 1e-9) r.maxWeightReps = Math.max(r.maxWeightReps, s.reps);
+      r.maxReps = Math.max(r.maxReps, s.reps);
+    } else if (s.done && s.type !== 'warmup' && s.reps) {
       const weight = s.weight ?? 0;
       r.maxWeight = Math.max(r.maxWeight, weight);
       r.bestE1rm = Math.max(r.bestE1rm, e1rm(weight, s.reps));

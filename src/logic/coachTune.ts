@@ -4,6 +4,7 @@ import { ask, coachOn, parseTune, setsText, TUNE_SCHEMA, tunePrompt, weightTrend
 import { historyFor, incrementFor, suggestionFor, withWarmups } from './session';
 import { countedSets } from './stats';
 import { deloadActive } from './deload';
+import { isAssisted } from './assisted';
 
 const DAY = 864e5;
 const tried = new Set<string>();
@@ -25,7 +26,8 @@ export async function tuneWorkout(workoutId: string, byId: Map<string, Exercise>
 
   const rows: TuneRow[] = [];
   w.exercises.forEach((le, index) => {
-    if (le.scheme || le.mode === 'time' || le.deload || le.sets.some((s) => s.done)) return;
+    // Assisted lifts go the other way (less weight is harder), so they keep the rule's weight.
+    if (le.scheme || le.mode === 'time' || le.deload || le.sets.some((s) => s.done) || isAssisted(le.exerciseId, byId.get(le.exerciseId))) return;
     const history = historyFor(le.exerciseId, finished, w.id).filter((h) => countedSets(h.sets).length);
     const lastTop = history.length ? Math.max(0, ...countedSets(history[0].sets).map((s) => s.weight)) : 0;
     if (!lastTop) return;
