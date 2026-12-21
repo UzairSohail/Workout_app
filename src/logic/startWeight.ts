@@ -1,4 +1,5 @@
 import type { Exercise, Settings } from '../types';
+import { isAssisted } from './assisted';
 import { LOWER_BODY } from './stats';
 import { fromDisplay, toDisplay } from './units';
 
@@ -14,6 +15,8 @@ export function bodyweightRatio(ex: Exercise): number | null {
   const compound = ex.mechanic === 'compound';
   if (ex.category === 'cardio' || (!['strength', 'powerlifting', 'custom'].includes(ex.category) && !ex.custom)) return null;
   if (eq === 'body only' || !eq) return null;
+  // The weight on an assisted machine is help, so a strength guess doesn't apply.
+  if (isAssisted(ex.id, ex)) return null;
   const db = eq === 'dumbbell' || eq === 'kettlebells';
   // The pin-loaded leg press has no heavy sled, so the stack number reads lower.
   if (/^machine leg press/.test(n)) return 0.7;

@@ -1,4 +1,5 @@
 import type { Exercise, LoggedSet, Units } from '../types';
+import { isAssisted } from './assisted';
 import { plateStep } from './schemes';
 import { fromDisplay, roundTo, toDisplay } from './units';
 
@@ -6,7 +7,7 @@ const BAR: Record<Units, number> = { kg: 20, lb: 45 };
 
 /** Whether an exercise gets warm-up sets: barbell compounds always, other loaded compounds only when first in the workout. */
 export function wantsWarmup(ex: Exercise | undefined, isFirst: boolean): boolean {
-  if (!ex || ex.mechanic !== 'compound') return false;
+  if (!ex || ex.mechanic !== 'compound' || isAssisted(ex.id, ex)) return false;
   if (ex.equipment === 'barbell') return true;
   return isFirst && ['dumbbell', 'machine', 'cable', 'kettlebells', 'e-z curl bar'].includes(ex.equipment);
 }

@@ -37,7 +37,7 @@ const TYPE_LABEL: Record<SetType, string> = { warmup: 'W', working: '', drop: 'D
 const NEXT_TYPE: Record<SetType, SetType> = { working: 'warmup', warmup: 'drop', drop: 'working' };
 const complete = (e: LoggedExercise) => e.sets.length > 0 && e.sets.every((x) => x.done);
 const FEEL_LABEL: Record<Feel, string> = { easy: 'Easy', ok: 'OK', hard: 'Hard' };
-const PR_LABEL: Record<PrKind, string> = { weight: 'Heaviest', e1rm: 'Best 1RM', reps: 'Most reps' };
+const PR_LABEL: Record<PrKind, string> = { weight: 'Heaviest', e1rm: 'Best 1RM', reps: 'Most reps', assist: 'Less assistance' };
 
 function useWakeLock(enabled: boolean) {
   useEffect(() => {

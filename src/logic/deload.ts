@@ -1,4 +1,5 @@
 import type { LoggedExercise, Settings, Units, Workout } from '../types';
+import { isAssisted } from './assisted';
 import { weekStart } from './progress';
 import { fromDisplay, roundTo, toDisplay } from './units';
 
@@ -33,14 +34,18 @@ export function deloadDue(finished: Workout[], s: Pick<Settings, 'deloadUntil' |
   return trainingWeeks(finished, s.lastDeloadAt ?? 0, now) >= DELOAD_AFTER_WEEKS;
 }
 
-/** A deload version of an exercise: half the work sets (rounded up) at about 90% of the weight. */
+/**
+ * A deload version of an exercise: half the work sets (rounded up) at about 90% of the weight.
+ * Assisted exercises get about 10% more assistance instead, since that's the easier way.
+ */
 export function deloadExercise(le: LoggedExercise, increment: number, units: Units): LoggedExercise {
   if (le.scheme) return le;
+  const factor = isAssisted(le.exerciseId) ? 1.1 : 0.9;
   const warm = le.sets.filter((s) => s.type === 'warmup');
   const work = le.sets.filter((s) => s.type !== 'warmup');
   const keep = work.slice(0, Math.max(1, Math.ceil(work.length / 2))).map((s) => ({
     ...s,
-    weight: s.weight ? fromDisplay(roundTo(toDisplay(s.weight * 0.9, units), increment), units) : s.weight,
+    weight: s.weight ? fromDisplay(roundTo(toDisplay(s.weight * factor, units), increment), units) : s.weight,
   }));
   return { ...le, deload: true, sets: [...warm, ...keep] };
 }

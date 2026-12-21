@@ -4,26 +4,30 @@ import { useBackClose } from '../backButton';
 import { exerciseName, useExercises } from '../exercises';
 import { fmtDate, fmtSecs } from '../format';
 import { useFinished, useSettings } from '../hooks';
+import { isAssisted } from '../logic/assisted';
 import { countedSets, e1rm, recordsFor } from '../logic/stats';
 import { fmt, fmtWeight, toDisplay } from '../logic/units';
 import type { Units } from '../types';
 import { ChevronRight } from './Icons';
 
-function Trend({ points, units }: { points: { t: number; v: number }[]; units: Units }) {
+function Trend({ points, units, assisted }: { points: { t: number; v: number }[]; units: Units; assisted?: boolean }) {
   if (points.length < 2) return <p className="muted small">Log this exercise twice to see your trend.</p>;
   const W = 320, H = 110, P = 8;
   const vs = points.map((p) => toDisplay(p.v, units));
   const min = Math.min(...vs), max = Math.max(...vs);
   const span = max - min || 1;
-  const xy = vs.map((v, i) => [P + (i / (vs.length - 1)) * (W - 2 * P), H - P - ((v - min) / span) * (H - 2 * P)]);
+  // Assisted: less help is progress, so the line is flipped and still climbs as you get stronger.
+  const xy = vs.map((v, i) => [P + (i / (vs.length - 1)) * (W - 2 * P), assisted ? P + ((v - min) / span) * (H - 2 * P) : H - P - ((v - min) / span) * (H - 2 * P)]);
   return (
     <figure className="trend">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Estimated one-rep max over time">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={assisted ? 'Least assistance over time' : 'Estimated one-rep max over time'}>
         <polyline points={xy.map((p) => p.join(',')).join(' ')} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
         {xy.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill="currentColor" />)}
       </svg>
       <figcaption className="muted small">
-        Estimated 1RM: {fmt(Math.round(vs[0]))} → {fmt(Math.round(vs[vs.length - 1]))} {units}
+        {assisted
+          ? <>Assistance: {fmt(Math.round(vs[0] * 10) / 10)} → {fmt(Math.round(vs[vs.length - 1] * 10) / 10)} {units} (less is stronger)</>
+          : <>Estimated 1RM: {fmt(Math.round(vs[0]))} → {fmt(Math.round(vs[vs.length - 1]))} {units}</>}
       </figcaption>
     </figure>
   );
@@ -43,9 +47,12 @@ export function useExerciseHistory(id: string, excludeWorkoutId?: string) {
       }
     }
     sessions.sort((a, b) => b.t - a.t);
-    const trend = [...sessions].reverse()
-      .map((s) => ({ t: s.t, v: Math.max(...s.sets.map((x) => e1rm(x.weight, x.reps))) }))
-      .filter((p) => p.v > 0);
+    const assisted = isAssisted(id);
+    const trend = assisted
+      ? [...sessions].reverse().map((s) => ({ t: s.t, v: Math.min(...s.sets.map((x) => x.weight)) }))
+      : [...sessions].reverse()
+        .map((s) => ({ t: s.t, v: Math.max(...s.sets.map((x) => e1rm(x.weight, x.reps))) }))
+        .filter((p) => p.v > 0);
     return { sessions, records: recordsFor(id, done), trend, timed: sessions[0]?.timed ?? false, loading: !finished };
   }, [finished, id, excludeWorkoutId]);
 }
@@ -71,12 +78,20 @@ export function ExerciseHistory({ id, excludeWorkoutId, limit = 20, recordsFirst
           <div className="stats"><div><strong>{fmtSecs(records.maxReps)}</strong><small>Longest</small></div></div>
         ) : (
           <>
-            <div className="stats">
-              <div><strong>{fmtWeight(records.maxWeight, units)}</strong><small>Heaviest × {records.maxWeightReps}</small></div>
-              <div><strong>{fmtWeight(Math.round(records.bestE1rm * 10) / 10, units)}</strong><small>Best est. 1RM</small></div>
-              <div><strong>{fmtWeight(records.maxVolume, units)}</strong><small>Best session volume</small></div>
-            </div>
-            <Trend points={trend} units={units} />
+            {records.assisted ? (
+              <div className="stats">
+                <div><strong>{fmtWeight(records.maxWeight, units)}</strong><small>Least assistance × {records.maxWeightReps}</small></div>
+                <div><strong>{records.maxReps}</strong><small>Most reps</small></div>
+              </div>
+            ) : (
+              <div className="stats">
+                <div><strong>{fmtWeight(records.maxWeight, units)}</strong><small>Heaviest × {records.maxWeightReps}</small></div>
+                <div><strong>{fmtWeight(Math.round(records.bestE1rm * 10) / 10, units)}</strong><small>Best est. 1RM</small></div>
+                <div><strong>{fmtWeight(records.maxVolume, units)}</strong><small>Best session volume</small></div>
+              </div>
+            )}
+            {records.assisted && <p className="muted small">Assisted: the weight helps you, so less of it means you're stronger.</p>}
+            <Trend points={trend} units={units} assisted={records.assisted} />
           </>
         )}
       </section>
@@ -90,7 +105,7 @@ export function ExerciseHistory({ id, excludeWorkoutId, limit = 20, recordsFirst
                 <Link to={`/history/${s.workoutId}`} className="history-row">
                   <span className="small">
                     <strong>{fmtDate(s.t)}</strong>
-                    <small className="muted">{s.workoutName}{best && <span className="pr-tag"> · Heaviest</span>}</small>
+                    <small className="muted">{s.workoutName}{best && <span className="pr-tag"> · {records.assisted ? 'Least assistance' : 'Heaviest'}</span>}</small>
                   </span>
                   <span className="mono small">{s.sets.map((x) => fmtSet(x, s.timed)).join(' · ')}</span>
                   <ChevronRight />
