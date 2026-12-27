@@ -805,3 +805,17 @@ img.avatar-art { width: 100%; height: 100%; object-fit: cover; }
 .last-link { display: inline; min-height: 0; border-radius: 0; font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline dotted; text-underline-offset: 3px; text-align: left; }
 .plan-last { display: block; margin: 4px 0 0 64px; font-family: var(--mono); font-size: 0.72rem; color: var(--faint); }
 .last-link.block { display: block; margin-top: 2px; }
+
+/* 3D exercise motion (Motion3D) */
+.motion { display: flex; flex-direction: column; gap: 10px; }
+.motion-stage { background: var(--surface-2); touch-action: none; }
+.motion-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.motion-loading { position: absolute; inset: 0; display: grid; place-items: center; }
+.motion-badge { position: absolute; left: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.motion-badge.bad { background: #ff2417; color: #fff; }
+.motion-badge.good { background: #03d173; color: #04140c; }
+.motion-bar { display: flex; align-items: center; gap: 8px; }
+.motion-mistakes h3 { margin: 4px 0 0; font-weight: 500; }
+.motion-mistakes .chips { margin-top: 6px; }
+.detail-hero .motion-bar, .detail-hero .motion-mistakes { padding: 0 20px; }
+@media (min-width: 680px) { .detail-hero .motion-bar, .detail-hero .motion-mistakes { padding: 0; } }

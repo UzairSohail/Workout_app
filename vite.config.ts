@@ -46,6 +46,16 @@ export default defineConfig({
             },
           },
           {
+            // 3D exercise motion files (src/exercise3d.ts), pinned to one commit so they never change.
+            urlPattern: /^https:\/\/raw\.githubusercontent\.com\/cihataykas\/talktofit-3d-exercises\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-3d',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // Geist font files and their stylesheet, so the look holds up offline.
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/,
             handler: 'CacheFirst',
