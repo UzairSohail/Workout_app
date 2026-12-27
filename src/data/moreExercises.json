@@ -9067,5 +9067,2995 @@
   "aliases": [
    "overhead shrug"
   ]
+ },
+ {
+  "name": "Banded Barbell Back Squat",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "adductors",
+   "lower back"
+  ],
+  "instructions": [
+   "Loop a band from each end of the bar to the floor or the rack base, then set the bar on your upper back.",
+   "Brace, sit your hips back and down until your thighs are at least parallel, knees following your toes.",
+   "Drive up hard against the band, which gets heavier as you stand. Keep your chest up the whole way."
+  ],
+  "aliases": [
+   "barbell banded back squat",
+   "band resisted squat"
+  ]
+ },
+ {
+  "name": "Bodyweight Squat to Stand",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "quadriceps",
+   "adductors",
+   "lower back"
+  ],
+  "instructions": [
+   "Stand with feet shoulder-width apart and fold forward to hold your toes, knees bent as needed.",
+   "Keeping hold of your toes, drop your hips into a deep squat and lift your chest between your knees.",
+   "Straighten your legs to lift your hips while still holding your toes, feeling the hamstrings stretch. Repeat slowly."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "squat to stand stretch"
+  ]
+ },
+ {
+  "name": "Heel-Elevated Dumbbell Front Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes",
+   "adductors",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand with your heels on a small plate or wedge and hold two dumbbells on your shoulders, elbows forward.",
+   "Keep your torso upright and squat down as deep as you can, letting your knees travel forward over your toes.",
+   "Push through your whole foot to stand. Keep the elbows high so the dumbbells stay put."
+  ],
+  "aliases": [
+   "heel elevated dumbbell front squat",
+   "cyclist front squat",
+   "heels elevated front squat"
+  ]
+ },
+ {
+  "name": "Dumbbell Goblet Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "adductors"
+  ],
+  "instructions": [
+   "Hold one dumbbell upright against your chest by its top end, feet a little wider than your hips.",
+   "Sit straight down between your heels, keeping your chest tall and elbows inside your knees.",
+   "Push through your feet to stand up, squeezing your glutes at the top."
+  ],
+  "aliases": [
+   "db goblet squat"
+  ]
+ },
+ {
+  "name": "Goblet Squat Prying Hold",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "adductors",
+   "glutes"
+  ],
+  "secondary": [
+   "quadriceps"
+  ],
+  "instructions": [
+   "Hold a dumbbell or kettlebell at your chest and sink into a deep goblet squat.",
+   "Rest your elbows inside your knees and gently push your knees out, shifting your weight side to side.",
+   "Hold and breathe for 20 to 40 seconds, then stand up slowly."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "goblet squat hold",
+   "prying squat"
+  ]
+ },
+ {
+  "name": "Dumbbell Overhead Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "shoulders",
+   "abdominals",
+   "middle back",
+   "adductors"
+  ],
+  "instructions": [
+   "Press one or two dumbbells straight overhead and lock your arms, feet shoulder-width apart.",
+   "Keep the weights over the middle of your feet and squat down as deep as you can control, chest up.",
+   "Stand back up without letting the arms drift forward."
+  ],
+  "aliases": [
+   "db overhead squat"
+  ]
+ },
+ {
+  "name": "Squat to Calf Raise",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "calves",
+   "glutes"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand with feet shoulder-width apart and squat down until your thighs are about parallel.",
+   "Stand up, and as you straighten your legs keep going up onto your toes.",
+   "Pause at the top, lower your heels, and go straight into the next squat."
+  ],
+  "aliases": [
+   "squat calf raise"
+  ]
+ },
+ {
+  "name": "Dumbbell Alternating Forward Lunge",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Stand tall with a dumbbell in each hand at your sides.",
+   "Step forward with one leg and lower until both knees are bent about 90 degrees, back knee just above the floor.",
+   "Push off the front foot to return to standing, then lunge with the other leg."
+  ],
+  "aliases": [
+   "db forward lunge"
+  ]
+ },
+ {
+  "name": "Goblet Forward Lunge",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold one dumbbell upright against your chest.",
+   "Step forward and lower until your back knee nearly touches the floor, keeping your torso tall.",
+   "Push back to standing and alternate legs."
+  ],
+  "aliases": [
+   "dumbbell goblet forward lunge",
+   "goblet lunge"
+  ]
+ },
+ {
+  "name": "Plate Forward Lunge",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold a weight plate against your chest with both hands.",
+   "Step forward and lower until your back knee is just above the floor.",
+   "Push through the front heel to step back, then switch legs."
+  ],
+  "aliases": [
+   "plate lunge"
+  ]
+ },
+ {
+  "name": "Kettlebell Curtsy Lunge",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "quadriceps"
+  ],
+  "secondary": [
+   "abductors",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold a kettlebell at your chest by the horns, feet hip-width apart.",
+   "Step one leg diagonally behind the other, like a curtsy, and lower until your front thigh is near parallel.",
+   "Drive through the front foot to stand, then step the other leg back."
+  ],
+  "aliases": [
+   "kettlebell alternating curtsy lunge"
+  ]
+ },
+ {
+  "name": "Kettlebell Walking Lunge",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold a kettlebell in each hand at your sides.",
+   "Step forward into a lunge, lowering your back knee toward the floor.",
+   "Push off and bring the back leg through into the next step, walking forward."
+  ],
+  "aliases": [
+   "kettlebell walking lunges",
+   "kb walking lunge"
+  ]
+ },
+ {
+  "name": "Walking Lunge with Twist",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "abdominals",
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Stand tall with your arms out in front or holding a light plate.",
+   "Step forward into a lunge, then rotate your torso toward the front leg.",
+   "Turn back to the middle, step through and repeat on the other side."
+  ],
+  "aliases": [
+   "lunge with twist",
+   "lunge twist"
+  ]
+ },
+ {
+  "name": "Goblet Split Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold one dumbbell against your chest and take a long stride, back heel up.",
+   "Lower straight down until your back knee nearly touches the floor.",
+   "Push up through the front foot. Finish all reps, then switch legs."
+  ],
+  "aliases": [
+   "dumbbell goblet split squat"
+  ]
+ },
+ {
+  "name": "Split Squat Isometric Hold",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Take a long split stance, back heel up.",
+   "Lower until your front thigh is about parallel and your back knee hovers just above the floor.",
+   "Hold that position for the set time, keeping your torso tall, then switch legs."
+  ],
+  "aliases": [
+   "split squat hold",
+   "isometric split squat"
+  ]
+ },
+ {
+  "name": "Goblet Bulgarian Split Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Hold one dumbbell against your chest and rest your back foot on a bench.",
+   "Sink straight down, keeping your chest up, until your front thigh is about parallel.",
+   "Push through the front heel to stand. Switch legs after the set."
+  ],
+  "aliases": [
+   "dumbbell goblet bulgarian split squat"
+  ]
+ },
+ {
+  "name": "Barbell Step-Up with Knee Drive",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings",
+   "adductors"
+  ],
+  "instructions": [
+   "Set a barbell on your upper back and stand facing a box or bench.",
+   "Step up with one foot and drive the other knee up to hip height at the top.",
+   "Step back down under control and repeat. Switch legs after the set."
+  ],
+  "aliases": [
+   "barbell step up knee drive"
+  ]
+ },
+ {
+  "name": "Assisted Pistol Squat",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "adductors"
+  ],
+  "instructions": [
+   "Stand on one leg holding a post, rack or strap for balance, the other leg out in front.",
+   "Sit down on the standing leg as low as you can, using your hands only as much as you need.",
+   "Push back up through the standing foot. Switch legs after the set."
+  ],
+  "aliases": [
+   "assisted single leg squat"
+  ]
+ },
+ {
+  "name": "Single-Leg Step-Down",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "abductors"
+  ],
+  "instructions": [
+   "Stand on one leg on a step or low box, the other foot hanging off the side.",
+   "Slowly bend the standing knee to lower the free heel toward the floor, knee tracking over your toes.",
+   "Tap the floor lightly and push back up. Switch legs after the set."
+  ],
+  "aliases": [
+   "step down",
+   "lateral step down"
+  ]
+ },
+ {
+  "name": "Dumbbell Cossack Squat",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "adductors",
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand in a very wide stance holding a dumbbell at your chest.",
+   "Shift your weight to one side and squat down on that leg while the other stays straight, toes up.",
+   "Push back to the middle and go to the other side."
+  ],
+  "aliases": [
+   "goblet cossack squat"
+  ]
+ },
+ {
+  "name": "Sissy Squat Machine",
+  "equipment": "machine",
+  "mechanic": "isolation",
+  "primary": [
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "instructions": [
+   "Lock your shins under the pads and your feet on the platform, holding a weight at your chest if you like.",
+   "Lean back and bend your knees forward, keeping a straight line from knees to shoulders.",
+   "Go as low as is comfortable, then straighten your knees to come back up."
+  ],
+  "aliases": [
+   "machine goblet sissy squat",
+   "sissy squat bench",
+   "machine sissy squat"
+  ]
+ },
+ {
+  "name": "Cable Lying Leg Curl",
+  "equipment": "cable",
+  "mechanic": "isolation",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Attach an ankle strap to a low cable and lie face down with the strap on one ankle.",
+   "Curl your heel toward your glutes, keeping your hips pressed down.",
+   "Lower slowly until your leg is straight. Switch legs after the set."
+  ],
+  "aliases": [
+   "cable single leg laying leg curl",
+   "lying cable leg curl"
+  ]
+ },
+ {
+  "name": "Band-Assisted Nordic Curl",
+  "equipment": "bands",
+  "mechanic": "isolation",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "instructions": [
+   "Kneel with your ankles anchored and a band looped from above around your chest.",
+   "Keep a straight line from knees to head and lower yourself forward as slowly as you can.",
+   "Catch yourself with your hands, push back up, and repeat."
+  ],
+  "aliases": [
+   "eccentric nordic assisted",
+   "assisted nordic curl",
+   "eccentric nordic"
+  ]
+ },
+ {
+  "name": "Towel Slide Leg Curl",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "instructions": [
+   "Lie on your back on a smooth floor with your heels on towels and your hips lifted into a bridge.",
+   "Pull your heels toward your glutes, keeping your hips up.",
+   "Slide your feet slowly back out until your legs are almost straight."
+  ],
+  "aliases": [
+   "slider leg curl",
+   "towel hamstring curl"
+  ]
+ },
+ {
+  "name": "Smith Machine Sumo Romanian Deadlift",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings",
+   "adductors"
+  ],
+  "secondary": [
+   "lower back"
+  ],
+  "instructions": [
+   "Stand in a wide stance with toes turned out, gripping the Smith bar inside your knees.",
+   "Push your hips back with a small knee bend, lowering the bar along your thighs until you feel your hamstrings stretch.",
+   "Drive your hips forward to stand tall, squeezing your glutes."
+  ],
+  "aliases": [
+   "smith sumo rdl"
+  ]
+ },
+ {
+  "name": "Deficit Dumbbell Romanian Deadlift",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondary": [
+   "lower back",
+   "adductors"
+  ],
+  "instructions": [
+   "Stand on a low plate or step with a dumbbell in each hand.",
+   "Push your hips back and lower the weights past your shins, back flat, knees slightly bent.",
+   "Squeeze your glutes and drive your hips forward to stand."
+  ],
+  "aliases": [
+   "deficit db rdl"
+  ]
+ },
+ {
+  "name": "Dumbbell Cross Body Romanian Deadlift",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondary": [
+   "lower back",
+   "adductors",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand on one leg holding a dumbbell in the opposite hand.",
+   "Hinge forward and reach the dumbbell toward the outside of your standing foot, back flat.",
+   "Drive your hips forward to stand tall. Switch sides after the set."
+  ],
+  "aliases": [
+   "cross body rdl"
+  ]
+ },
+ {
+  "name": "Bodyweight Single-Leg Romanian Deadlift",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondary": [
+   "lower back",
+   "adductors",
+   "abductors"
+  ],
+  "instructions": [
+   "Stand on one leg with a soft knee.",
+   "Hinge forward at the hips as the free leg rises behind you, until your body is nearly level with the floor.",
+   "Squeeze the glute of the standing leg to come back up. Switch legs after the set."
+  ],
+  "aliases": [
+   "single legged romanian deadlifts",
+   "single leg rdl bodyweight"
+  ]
+ },
+ {
+  "name": "Bodyweight Jefferson Curl",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand on a step with straight legs.",
+   "Tuck your chin and roll down one vertebra at a time, reaching toward your toes.",
+   "Roll back up just as slowly, stacking your spine from the bottom up."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "bodyweight spinal jefferson curl"
+  ]
+ },
+ {
+  "name": "Dumbbell Jefferson Curl",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand on a step holding a light dumbbell with straight arms.",
+   "Tuck your chin and slowly roll your spine down, letting the weight hang toward your toes.",
+   "Roll back up one vertebra at a time. Keep the weight light."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "dumbbell spinal jefferson curl"
+  ]
+ },
+ {
+  "name": "Kettlebell Jefferson Curl",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand on a step holding a light kettlebell with straight arms.",
+   "Tuck your chin and roll down slowly, one vertebra at a time.",
+   "Roll back up just as slowly. Keep the weight light."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "kettlebell spinal jefferson curl"
+  ]
+ },
+ {
+  "name": "Dumbbell Good Morning",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes",
+   "lower back"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Hold a dumbbell across your upper chest or behind your neck, feet hip-width apart.",
+   "With a soft knee bend, push your hips back and lower your chest until it is nearly level with the floor, back flat.",
+   "Drive your hips forward to stand tall."
+  ],
+  "aliases": [
+   "db good morning"
+  ]
+ },
+ {
+  "name": "Hamstring Sweeps",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes",
+   "calves"
+  ],
+  "instructions": [
+   "Step one heel forward with the toes up and the leg straight.",
+   "Hinge at the hips and sweep both hands down along the front leg toward the floor.",
+   "Come back up, step forward with the other leg, and repeat while walking."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "romanian deadlift hamstring sweeps",
+   "hamstring scoops",
+   "rdl sweeps"
+  ]
+ },
+ {
+  "name": "Kettlebell Farmer Carry",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "forearms",
+   "traps"
+  ],
+  "secondary": [
+   "abdominals",
+   "glutes",
+   "quadriceps"
+  ],
+  "instructions": [
+   "Pick up a heavy kettlebell in each hand and stand tall.",
+   "Walk with short, steady steps, shoulders back and core tight.",
+   "Go for the set distance or time, then set the kettlebells down with a flat back."
+  ],
+  "aliases": [
+   "kettlebell farmers carry",
+   "kb farmers walk"
+  ]
+ },
+ {
+  "name": "Trap Bar Carry",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "forearms",
+   "traps"
+  ],
+  "secondary": [
+   "abdominals",
+   "glutes",
+   "quadriceps"
+  ],
+  "instructions": [
+   "Stand inside a loaded trap bar and lift it like a deadlift.",
+   "Walk forward with short, steady steps, chest up and core braced.",
+   "Go for the set distance, then set it down with a flat back."
+  ],
+  "aliases": [
+   "hex bar carry",
+   "trap bar farmer walk"
+  ]
+ },
+ {
+  "name": "Kettlebell Suitcase Carry",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "abdominals",
+   "forearms"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Hold one heavy kettlebell at your side and stand tall.",
+   "Walk without leaning toward or away from the weight.",
+   "After the set distance, switch hands and walk back."
+  ],
+  "aliases": [
+   "kb suitcase carry"
+  ]
+ },
+ {
+  "name": "Romanian Deadlift (Plate-Loaded)",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondary": [
+   "lower back",
+   "adductors"
+  ],
+  "instructions": [
+   "Stand on the platform holding the machine handles with straight arms.",
+   "Push your hips back with a small knee bend until you feel a strong hamstring stretch, back flat.",
+   "Drive your hips forward to stand tall and squeeze your glutes."
+  ],
+  "aliases": [
+   "lever romanian deadlift plate loaded",
+   "hammer strength rdl",
+   "leverage rdl"
+  ]
+ },
+ {
+  "name": "Dumbbell Single Leg Hip Thrust",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "instructions": [
+   "Sit with your upper back on a bench and a dumbbell on the hip of your working leg, other foot lifted.",
+   "Drive through the planted heel to lift your hips until your body is level.",
+   "Pause and squeeze, then lower slowly. Switch legs after the set."
+  ]
+ },
+ {
+  "name": "Dumbbell Heels Elevated Hip Thrust",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit with your upper back against a bench, heels on a low step and a dumbbell on your hips.",
+   "Drive through your heels to lift your hips until your thighs and torso are level.",
+   "Pause and squeeze, then lower under control."
+  ],
+  "aliases": [
+   "heels elevated hip thrust"
+  ]
+ },
+ {
+  "name": "Dumbbell Feet Elevated Glute Bridge",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on your back with your feet on a bench and a dumbbell on your hips.",
+   "Drive through your heels to lift your hips as high as you can.",
+   "Pause, then lower slowly to the floor."
+  ],
+  "aliases": [
+   "feet elevated glute bridge"
+  ]
+ },
+ {
+  "name": "Single-Leg Slider Leg Curl",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "instructions": [
+   "Lie on your back with one heel on a slider or towel and your hips lifted.",
+   "Pull that heel toward your glutes, keeping your hips high.",
+   "Slide it slowly back out. Switch legs after the set."
+  ],
+  "aliases": [
+   "single leg slider curl"
+  ]
+ },
+ {
+  "name": "45-Degree Back Extension",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Set the pad just below your hips and lock your ankles under the rollers.",
+   "Lower your chest toward the floor by bending at the hips.",
+   "Raise your body back to a straight line with your legs, squeezing your glutes. Do not over-arch at the top."
+  ],
+  "aliases": [
+   "machine 45 degree back extension",
+   "45 degree hyperextension"
+  ]
+ },
+ {
+  "name": "B-Stance Back Extension",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [
+   "lower back"
+  ],
+  "instructions": [
+   "Set up in a 45-degree back extension with most of your weight on one leg and the other foot lightly behind.",
+   "Lower your chest by bending at the hips.",
+   "Squeeze the glute of the working leg to come back up. Switch legs after the set."
+  ],
+  "aliases": [
+   "b-stance back extension",
+   "kickstand back extension"
+  ]
+ },
+ {
+  "name": "Dumbbell Back Extension",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "glutes",
+   "hamstrings"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Set up in a back extension bench holding a dumbbell against your chest.",
+   "Lower your chest toward the floor by bending at the hips.",
+   "Raise back to a straight line with your legs, squeezing your glutes."
+  ],
+  "aliases": [
+   "weighted back extension",
+   "weighted hyperextension"
+  ]
+ },
+ {
+  "name": "Dumbbell Superman",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "glutes"
+  ],
+  "secondary": [
+   "middle back",
+   "hamstrings",
+   "shoulders"
+  ],
+  "instructions": [
+   "Lie face down holding a light dumbbell in each hand, arms stretched forward.",
+   "Lift your arms, chest and legs off the floor at the same time.",
+   "Hold for a second, then lower slowly."
+  ],
+  "aliases": [
+   "weighted superman"
+  ]
+ },
+ {
+  "name": "Cable Bench Straight Leg Kickback",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Attach an ankle strap to a low cable and kneel on a bench on all fours, strap on the working ankle.",
+   "Keeping that leg straight, kick it back and up until it is level with your body.",
+   "Lower slowly. Switch legs after the set."
+  ]
+ },
+ {
+  "name": "Slider Adductor Slide",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "adductors",
+   "quadriceps"
+  ],
+  "secondary": [
+   "glutes"
+  ],
+  "instructions": [
+   "Stand with one foot on a slider or towel out to the side.",
+   "Bend the other knee and slide the foot out wide into a side lunge.",
+   "Squeeze your inner thigh to pull the foot back in. Switch sides after the set."
+  ],
+  "aliases": [
+   "slider lateral lunge",
+   "adductor slide"
+  ]
+ },
+ {
+  "name": "Eccentric Calf Raise",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand on the edge of a step and rise up onto both toes.",
+   "Lift one foot and lower the other heel slowly, for 3 to 5 seconds, below the step.",
+   "Use both feet to rise again. Switch legs after the set."
+  ],
+  "aliases": [
+   "eccentric calf lowers",
+   "calf lowers",
+   "eccentric heel drop"
+  ]
+ },
+ {
+  "name": "Bent Knee Soleus Raise",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand on a step with your knees bent and held bent, hands on a wall for balance.",
+   "Rise up onto your toes as high as you can without straightening your knees.",
+   "Lower your heels slowly below the step."
+  ],
+  "aliases": [
+   "soleus raise",
+   "bent knee calf raise"
+  ]
+ },
+ {
+  "name": "Dumbbell Tibialis Raise",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit on a bench with a light dumbbell held between your feet, heels on the floor.",
+   "Pull your toes up toward your shins as far as you can.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "weighted tibialis raise"
+  ]
+ },
+ {
+  "name": "Band Tibialis Raise",
+  "equipment": "bands",
+  "mechanic": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit with your legs straight and a band anchored in front looped over the top of your foot.",
+   "Pull your toes toward your shins against the band.",
+   "Let the band pull your foot back down slowly."
+  ],
+  "aliases": [
+   "banded eccentric tibialis raise",
+   "banded tibialis raise"
+  ]
+ },
+ {
+  "name": "Reverse-Grip Barbell Bench Press",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "triceps",
+   "shoulders"
+  ],
+  "instructions": [
+   "Lie on a bench and grip the bar underhand, a little wider than your shoulders.",
+   "Lower the bar to your lower chest, elbows close to your body.",
+   "Press it back up. Use a spotter, as the grip is less secure."
+  ],
+  "aliases": [
+   "reverse grip bench",
+   "underhand bench press"
+  ]
+ },
+ {
+  "name": "Barbell High Incline Bench Press",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "chest"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Set the bench to about 45 to 60 degrees and grip the bar a little wider than your shoulders.",
+   "Lower the bar to your upper chest under control.",
+   "Press it back up over your shoulders."
+  ],
+  "aliases": [
+   "high incline press"
+  ]
+ },
+ {
+  "name": "Neutral-Grip High Incline Dumbbell Press",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "chest"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Set the bench to about 45 to 60 degrees and hold the dumbbells with palms facing each other.",
+   "Lower them to the sides of your upper chest, elbows close.",
+   "Press up until your arms are straight."
+  ],
+  "aliases": [
+   "dumbbell neutral high incline bench press"
+  ]
+ },
+ {
+  "name": "Single-Arm Dumbbell Bench Press",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Lie on a flat bench holding one dumbbell over your chest, other hand on your stomach or the bench.",
+   "Lower the dumbbell to the side of your chest without letting your body twist.",
+   "Press it back up. Switch arms after the set."
+  ],
+  "aliases": [
+   "dumbbell single arm chest press",
+   "one arm dumbbell bench press"
+  ]
+ },
+ {
+  "name": "Kettlebell Bench Press",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Lie on a flat bench with a kettlebell in each hand, the bells resting on the outside of your wrists.",
+   "Lower them to the sides of your chest.",
+   "Press up until your arms are straight."
+  ],
+  "aliases": [
+   "kb bench press"
+  ]
+ },
+ {
+  "name": "Kettlebell Incline Bench Press",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Lie on an incline bench with a kettlebell in each hand, bells on the outside of your wrists.",
+   "Lower them to the sides of your upper chest.",
+   "Press up until your arms are straight."
+  ],
+  "aliases": [
+   "kb incline press"
+  ]
+ },
+ {
+  "name": "Band Pullover",
+  "equipment": "bands",
+  "mechanic": "isolation",
+  "primary": [
+   "lats"
+  ],
+  "secondary": [
+   "abdominals",
+   "triceps"
+  ],
+  "instructions": [
+   "Anchor a band low behind you and lie on your back holding it with straight arms overhead.",
+   "Pull the band over your head down to your hips, keeping your arms nearly straight.",
+   "Return slowly overhead."
+  ],
+  "aliases": [
+   "band straight arm pullover"
+  ]
+ },
+ {
+  "name": "Stability Ball Feet Elevated Push-Up",
+  "equipment": "exercise ball",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "shoulders",
+   "abdominals"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Set your shins on a stability ball and your hands on the floor.",
+   "Keep your body straight and lower your chest toward the floor.",
+   "Push back up without letting the ball roll."
+  ],
+  "aliases": [
+   "ball push up"
+  ]
+ },
+ {
+  "name": "Dip Support Hold",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [
+   "shoulders",
+   "lats",
+   "abdominals"
+  ],
+  "instructions": [
+   "Jump up on parallel bars with straight arms.",
+   "Push your shoulders down away from your ears and hold your body still.",
+   "Hold for the set time, then step down."
+  ],
+  "aliases": [
+   "parallel bar support hold",
+   "dip hold",
+   "straight bar support"
+  ]
+ },
+ {
+  "name": "Single-Arm Incline Chest Press (Plate-Loaded)",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Sit in an incline plate-loaded press and grip one handle at chest height.",
+   "Press it up and forward until your arm is straight.",
+   "Lower slowly to a stretch. Switch arms after the set."
+  ],
+  "aliases": [
+   "lever incline single arm chest press",
+   "iso lateral incline press"
+  ]
+ },
+ {
+  "name": "Lying Chest Press (Plate-Loaded)",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Lie on the machine bench with the handles over your chest.",
+   "Press up until your arms are straight.",
+   "Lower slowly until your hands are level with your chest."
+  ],
+  "aliases": [
+   "lever lying chest press plate loaded",
+   "plate loaded bench press"
+  ]
+ },
+ {
+  "name": "Neutral-Grip Dumbbell Shoulder Press",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Stand holding dumbbells at your shoulders with palms facing each other.",
+   "Press them straight up until your arms are straight, without leaning back.",
+   "Lower back to your shoulders."
+  ],
+  "aliases": [
+   "standing neutral grip dumbbell overhead press",
+   "hammer grip shoulder press"
+  ]
+ },
+ {
+  "name": "Alternating Dumbbell Shoulder Press",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "triceps"
+  ],
+  "instructions": [
+   "Stand holding dumbbells at your shoulders.",
+   "Press one dumbbell overhead while the other stays at your shoulder.",
+   "Lower it and press the other side."
+  ],
+  "aliases": [
+   "standing alternating dumbbell overhead press"
+  ]
+ },
+ {
+  "name": "Seated Full Lateral Raise",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Sit tall holding light dumbbells at your sides.",
+   "Raise them out to the sides and keep going until they meet overhead.",
+   "Lower slowly the same way."
+  ],
+  "aliases": [
+   "dumbbell seated full lateral raise",
+   "full range lateral raise",
+   "lu raise"
+  ]
+ },
+ {
+  "name": "Band Single Arm Lateral Raise",
+  "equipment": "bands",
+  "mechanic": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Stand on one end of a band and hold the other end in the opposite hand.",
+   "Raise that arm out to the side to shoulder height.",
+   "Lower slowly. Switch arms after the set."
+  ]
+ },
+ {
+  "name": "Leaning Dumbbell Lateral Raise",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Hold a post with one hand and lean away from it, dumbbell in the other hand.",
+   "Raise the dumbbell out to the side to shoulder height.",
+   "Lower slowly. Switch sides after the set."
+  ],
+  "aliases": [
+   "leaning single arm dumbbell lateral raise",
+   "lean away lateral raise"
+  ]
+ },
+ {
+  "name": "Leaning Cable Lateral Raise",
+  "equipment": "cable",
+  "mechanic": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Hold the cable tower with one hand and lean away, the low handle in your far hand.",
+   "Raise it out to the side to shoulder height.",
+   "Lower slowly. Switch sides after the set."
+  ],
+  "aliases": [
+   "lean away cable lateral raise"
+  ]
+ },
+ {
+  "name": "Lying Dumbbell Reverse Fly",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "middle back",
+   "traps"
+  ],
+  "instructions": [
+   "Lie face down on an incline bench with a dumbbell in each hand.",
+   "Raise the dumbbells out to the sides with a slight elbow bend, squeezing your shoulder blades.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "dumbbell laying reverse fly",
+   "chest supported reverse fly",
+   "incline rear delt fly"
+  ]
+ },
+ {
+  "name": "Seated Rear Delt Fly",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "middle back",
+   "traps"
+  ],
+  "instructions": [
+   "Sit on the end of a bench and lean your chest toward your thighs, dumbbells under your legs.",
+   "Raise them out to the sides with a slight elbow bend.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "dumbbell seated rear delt fly",
+   "seated bent over fly"
+  ]
+ },
+ {
+  "name": "Cable Rope Upright Row",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "traps"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Attach a rope to a low cable and hold the ends with your palms facing you.",
+   "Pull the rope up to chest height, elbows leading and going higher than your hands.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "rope upright row"
+  ]
+ },
+ {
+  "name": "Dumbbell Halo",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "abdominals",
+   "triceps",
+   "middle back"
+  ],
+  "instructions": [
+   "Hold one dumbbell upright by the ends in front of your chest.",
+   "Circle it around your head, close to your neck, keeping your core tight.",
+   "Go the other way on the next rep."
+  ],
+  "aliases": [
+   "db halo"
+  ]
+ },
+ {
+  "name": "Single-Arm Landmine Press",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "chest",
+   "triceps",
+   "abdominals"
+  ],
+  "instructions": [
+   "Hold the end of a landmine bar at your shoulder in one hand, standing in a staggered stance.",
+   "Press the bar up and forward until your arm is straight.",
+   "Lower back to your shoulder. Switch arms after the set."
+  ],
+  "aliases": [
+   "one arm landmine press"
+  ]
+ },
+ {
+  "name": "Overhead Hold",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "traps",
+   "abdominals",
+   "triceps"
+  ],
+  "instructions": [
+   "Press a dumbbell, kettlebell or plate overhead and lock your arms.",
+   "Keep your ribs down and the weight over your shoulders.",
+   "Hold for the set time, then lower it safely."
+  ],
+  "aliases": [
+   "overhead hold with load",
+   "overhead lockout hold"
+  ]
+ },
+ {
+  "name": "Broomstick Pass-Through",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "shoulders"
+  ],
+  "secondary": [
+   "chest",
+   "middle back"
+  ],
+  "instructions": [
+   "Hold a broomstick with a wide grip in front of your hips.",
+   "Keeping your arms straight, lift it over your head and behind you as far as is comfortable.",
+   "Bring it back the same way. Narrow your grip over time."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "broomstick pass throughs",
+   "dowel pass through",
+   "stick pass through"
+  ]
+ },
+ {
+  "name": "Single-Arm Dumbbell Curl",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "instructions": [
+   "Stand holding one dumbbell at your side, palm forward.",
+   "Curl it up toward your shoulder, keeping your elbow by your side.",
+   "Lower slowly. Switch arms after the set."
+  ],
+  "aliases": [
+   "dumbbell standing single arm curl",
+   "one arm curl"
+  ]
+ },
+ {
+  "name": "Single-Arm Hammer Curl",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "biceps",
+   "forearms"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand holding one dumbbell at your side, palm facing in.",
+   "Curl it up with your palm still facing in, elbow by your side.",
+   "Lower slowly. Switch arms after the set."
+  ],
+  "aliases": [
+   "dumbbell standing single arm hammer curl",
+   "one arm hammer curl"
+  ]
+ },
+ {
+  "name": "Kettlebell Goblet Curl",
+  "equipment": "kettlebells",
+  "mechanic": "isolation",
+  "primary": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "instructions": [
+   "Hold a kettlebell by the horns with the bell hanging below your hands.",
+   "Curl it up to your chest, keeping your elbows at your sides.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "kb goblet curl"
+  ]
+ },
+ {
+  "name": "Backpack Curl",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "instructions": [
+   "Load a backpack and hold it by the top handle or straps with your palms up.",
+   "Curl it toward your chest, elbows at your sides.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "backpack curls",
+   "home curl"
+  ]
+ },
+ {
+  "name": "Towel Isometric Curl",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms"
+  ],
+  "instructions": [
+   "Stand on the middle of a towel and hold both ends, elbows bent at 90 degrees.",
+   "Pull up as hard as you can against the towel without moving.",
+   "Hold for the set time, then relax."
+  ],
+  "aliases": [
+   "towel isometric curls",
+   "isometric curl"
+  ]
+ },
+ {
+  "name": "Single-Arm Overhead Cable Triceps Extension",
+  "equipment": "cable",
+  "mechanic": "isolation",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Face away from a cable set at about head height, holding the handle behind your head in one hand.",
+   "Straighten your arm overhead, keeping your elbow pointing forward.",
+   "Bend back slowly to a deep stretch. Switch arms after the set."
+  ],
+  "aliases": [
+   "single-arm overhead cable extension",
+   "one arm overhead cable extension"
+  ]
+ },
+ {
+  "name": "Seated Dumbbell Triceps Extension",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit tall holding one dumbbell overhead with both hands under the top end.",
+   "Lower it behind your head by bending your elbows, keeping them pointing up.",
+   "Straighten your arms to lift it back up."
+  ],
+  "aliases": [
+   "dumbbell seated overhead tricep extension",
+   "seated overhead tricep extension"
+  ]
+ },
+ {
+  "name": "Dumbbell Pronation and Supination",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "forearms"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit with your forearm on your thigh or a bench, holding a light dumbbell or hammer by one end.",
+   "Slowly turn your palm up, then down, letting the weight rotate.",
+   "Keep your elbow still. Switch arms after the set."
+  ],
+  "aliases": [
+   "controlled forearm pronation supination",
+   "forearm rotation",
+   "wrist rotation"
+  ]
+ },
+ {
+  "name": "Backpack Row",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "shoulders",
+   "biceps",
+   "traps",
+   "lower back"
+  ],
+  "instructions": [
+   "Hold a loaded backpack with both hands and hinge forward, back flat.",
+   "Row it toward your stomach, squeezing your shoulder blades.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "home row"
+  ]
+ },
+ {
+  "name": "T-Bar Row (Plate-Loaded)",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "shoulders",
+   "biceps",
+   "traps",
+   "lower back"
+  ],
+  "instructions": [
+   "Stand on the platform or lie on the chest pad and grip the handles.",
+   "Row the handles toward your chest, squeezing your shoulder blades.",
+   "Lower slowly until your arms are straight."
+  ],
+  "aliases": [
+   "machine plate loaded t bar row",
+   "t bar row machine"
+  ]
+ },
+ {
+  "name": "Towel Doorframe Row",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "forearms"
+  ],
+  "instructions": [
+   "Loop a towel around a sturdy door frame or post and hold both ends, leaning back with straight arms.",
+   "Pull your chest toward the frame, squeezing your shoulder blades.",
+   "Lower back slowly."
+  ],
+  "aliases": [
+   "door frame row",
+   "towel row"
+  ]
+ },
+ {
+  "name": "Cable Supinating Row",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "middle back",
+   "lats"
+  ],
+  "secondary": [
+   "biceps",
+   "shoulders",
+   "traps",
+   "lower back"
+  ],
+  "instructions": [
+   "Sit at a low cable row with two handles, palms facing down.",
+   "Row toward your stomach, turning your palms up as your elbows pass your body.",
+   "Return slowly, turning them back down."
+  ],
+  "aliases": [
+   "twisting cable row"
+  ]
+ },
+ {
+  "name": "Cable Single Arm Rear Delt Row",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "middle back"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Stand facing a cable at shoulder height, handle in one hand.",
+   "Row the handle toward your face with your elbow high and out to the side.",
+   "Return slowly. Switch arms after the set."
+  ],
+  "aliases": [
+   "rear delt cable row"
+  ]
+ },
+ {
+  "name": "Kneeling Single-Arm Cable High Row",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "lats",
+   "middle back"
+  ],
+  "secondary": [
+   "shoulders",
+   "biceps"
+  ],
+  "instructions": [
+   "Set a cable high and kneel or sit facing it, holding the handle in one hand.",
+   "Pull your elbow down and back toward your hip.",
+   "Return slowly to a full stretch. Switch arms after the set."
+  ],
+  "aliases": [
+   "cable single arm high row bench supported"
+  ]
+ },
+ {
+  "name": "Machine Underhand Row",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "lats",
+   "middle back",
+   "biceps"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "instructions": [
+   "Sit at a row machine with your chest on the pad and an underhand grip.",
+   "Row the handles toward your stomach, keeping your elbows close.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "reverse grip machine row"
+  ]
+ },
+ {
+  "name": "Cable Bar Face Pull",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "middle back"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Attach a straight bar to a cable at face height and grip it overhand.",
+   "Pull the bar toward your forehead, elbows high and wide.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "bar face pull"
+  ]
+ },
+ {
+  "name": "Kneeling Face Pull",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "middle back"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Kneel facing a cable set above head height, rope in both hands.",
+   "Pull the rope toward your face, spreading the ends apart.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "cable rope kneeling face pull"
+  ]
+ },
+ {
+  "name": "Seated Face Pull",
+  "equipment": "cable",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "middle back"
+  ],
+  "secondary": [
+   "traps"
+  ],
+  "instructions": [
+   "Sit facing a cable at face height, rope in both hands.",
+   "Pull the rope toward your face, elbows high, spreading the ends apart.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "cable seated rope face pull"
+  ]
+ },
+ {
+  "name": "Foot Assisted Pull-Up",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "lats",
+   "middle back"
+  ],
+  "secondary": [
+   "biceps",
+   "forearms",
+   "shoulders"
+  ],
+  "instructions": [
+   "Set a box or bench under a pull-up bar and hang with one or both feet resting on it.",
+   "Pull up until your chin is over the bar, pushing with your legs only as much as you need.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "box assisted pull up"
+  ]
+ },
+ {
+  "name": "Towel Hang",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "forearms"
+  ],
+  "secondary": [
+   "lats",
+   "middle back"
+  ],
+  "instructions": [
+   "Drape two towels over a pull-up bar and grip one in each hand.",
+   "Hang with straight arms and your shoulders slightly engaged.",
+   "Hold for the set time."
+  ],
+  "aliases": [
+   "towel dead hang",
+   "grip hang"
+  ]
+ },
+ {
+  "name": "Band Kneeling Pulldown",
+  "equipment": "bands",
+  "mechanic": "compound",
+  "primary": [
+   "lats"
+  ],
+  "secondary": [
+   "middle back",
+   "biceps",
+   "shoulders",
+   "forearms"
+  ],
+  "instructions": [
+   "Anchor a band high and kneel facing it, ends in your hands.",
+   "Pull your elbows down to your sides, squeezing your back.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "kneeling band pulldown"
+  ]
+ },
+ {
+  "name": "Wide Pulldown (Plate-Loaded)",
+  "equipment": "machine",
+  "mechanic": "compound",
+  "primary": [
+   "lats",
+   "middle back"
+  ],
+  "secondary": [
+   "shoulders",
+   "biceps"
+  ],
+  "instructions": [
+   "Sit in the plate-loaded pulldown and grip the handles wide.",
+   "Pull them down toward your shoulders, driving your elbows down.",
+   "Return slowly to a full stretch."
+  ],
+  "aliases": [
+   "lever lateral wide pulldown",
+   "iso lateral pulldown"
+  ]
+ },
+ {
+  "name": "Dumbbell Sit-Up",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on your back, knees bent, holding a dumbbell against your chest.",
+   "Sit all the way up.",
+   "Lower slowly back down."
+  ],
+  "aliases": [
+   "dumbbell situp",
+   "weighted sit up"
+  ]
+ },
+ {
+  "name": "V-Up",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on your back with your arms overhead and legs straight.",
+   "Lift your legs and upper body together, reaching your hands toward your feet.",
+   "Lower slowly back to the floor."
+  ],
+  "aliases": [
+   "v ups",
+   "jackknife"
+  ]
+ },
+ {
+  "name": "Weighted Dead Bug",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on your back holding a light dumbbell above your chest, knees bent over your hips.",
+   "Keeping your lower back pressed down, straighten one leg toward the floor.",
+   "Bring it back and switch legs."
+  ],
+  "aliases": [
+   "dead bug weighted"
+  ]
+ },
+ {
+  "name": "Dumbbell Russian Twist",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit with knees bent and lean back a little, holding a dumbbell at your chest.",
+   "Rotate your torso to bring the weight beside one hip.",
+   "Rotate to the other side."
+  ],
+  "aliases": [
+   "weighted russian twist"
+  ]
+ },
+ {
+  "name": "Weighted Decline Crunch",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on a decline bench with your feet locked in, holding a dumbbell behind your head.",
+   "Curl your upper body up toward your knees.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "dumbbell decline crunch behind head"
+  ]
+ },
+ {
+  "name": "High Plank",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "instructions": [
+   "Get into the top of a push-up, hands under your shoulders.",
+   "Keep a straight line from head to heels, glutes and core tight.",
+   "Hold for the set time."
+  ],
+  "aliases": [
+   "hand plank",
+   "straight arm plank",
+   "push up plank"
+  ]
+ },
+ {
+  "name": "Weighted Side Plank",
+  "equipment": "dumbbell",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "abductors",
+   "shoulders",
+   "glutes"
+  ],
+  "instructions": [
+   "Lie on your side on your forearm, holding a dumbbell on your top hip.",
+   "Lift your hips until your body is straight.",
+   "Hold for the set time, then switch sides."
+  ],
+  "aliases": [
+   "dumbbell side plank"
+  ]
+ },
+ {
+  "name": "Side Plank Lateral Raise",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "abdominals",
+   "shoulders"
+  ],
+  "secondary": [
+   "abductors"
+  ],
+  "instructions": [
+   "Hold a side plank on your forearm with a light dumbbell in your top hand.",
+   "Raise the dumbbell out to the side to shoulder height.",
+   "Lower slowly. Switch sides after the set."
+  ]
+ },
+ {
+  "name": "Parallel Bar Leg Raise",
+  "equipment": "body only",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "quadriceps"
+  ],
+  "instructions": [
+   "Support yourself on parallel bars or a dip station with straight arms.",
+   "Keep your legs straight and raise them until they are level with the floor.",
+   "Lower slowly without swinging. Hold a dumbbell between your feet for more."
+  ],
+  "aliases": [
+   "weighted parallel bar straight leg raise",
+   "dip station leg raise"
+  ]
+ },
+ {
+  "name": "Cable Side Bend",
+  "equipment": "cable",
+  "mechanic": "isolation",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Stand side-on to a low cable with the handle in your near hand.",
+   "Bend sideways away from the cable, then toward it.",
+   "Keep your hips still. Switch sides after the set."
+  ],
+  "aliases": [
+   "cable oblique bend"
+  ]
+ },
+ {
+  "name": "Snatch-Grip High Pull",
+  "equipment": "barbell",
+  "mechanic": "compound",
+  "primary": [
+   "traps",
+   "glutes"
+  ],
+  "secondary": [
+   "shoulders",
+   "middle back",
+   "hamstrings",
+   "quadriceps",
+   "calves"
+  ],
+  "instructions": [
+   "Take a wide snatch grip and stand with the bar at your hips.",
+   "Dip slightly, then drive up with your legs and pull the bar up to your chest, elbows high.",
+   "Lower it back to your hips."
+  ],
+  "aliases": [
+   "snatch high pull"
+  ]
+ },
+ {
+  "name": "Double Kettlebell Clean and Press",
+  "equipment": "kettlebells",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "glutes"
+  ],
+  "secondary": [
+   "triceps",
+   "hamstrings",
+   "quadriceps",
+   "traps"
+  ],
+  "instructions": [
+   "Stand over two kettlebells and hinge to grab them.",
+   "Swing them back, then clean them up to your shoulders.",
+   "Press both overhead, lower to your shoulders and back down between your legs."
+  ]
+ },
+ {
+  "name": "Dumbbell Turkish Get-Up",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "abdominals",
+   "glutes"
+  ],
+  "secondary": [
+   "quadriceps",
+   "triceps"
+  ],
+  "instructions": [
+   "Lie on your back holding a dumbbell straight up in one hand, same-side knee bent.",
+   "Roll onto your elbow, then your hand, lift your hips and sweep the other leg under into a kneel.",
+   "Stand up keeping the arm straight overhead, then reverse each step to lie down."
+  ],
+  "aliases": [
+   "db turkish get up"
+  ]
+ },
+ {
+  "name": "Dumbbell Windmill",
+  "equipment": "dumbbell",
+  "mechanic": "compound",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "glutes",
+   "hamstrings",
+   "shoulders"
+  ],
+  "instructions": [
+   "Press a dumbbell overhead and turn your feet away from that arm.",
+   "Push your hip out and slide your free hand down your front leg, eyes on the weight.",
+   "Come back up the same way. Switch sides after the set."
+  ],
+  "aliases": [
+   "db windmill"
+  ]
+ },
+ {
+  "name": "Vertical Jump",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes",
+   "calves"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Stand with feet hip-width apart.",
+   "Swing your arms back, dip quickly, and jump straight up as high as you can.",
+   "Land softly with bent knees and reset."
+  ],
+  "category": "plyometrics",
+  "aliases": [
+   "jump"
+  ]
+ },
+ {
+  "name": "Snap Down",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes",
+   "calves"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Stand tall on your toes with your arms overhead.",
+   "Drive your arms down and snap into a quarter squat, landing flat-footed.",
+   "Hold the landing for a second, then stand back up."
+  ],
+  "category": "plyometrics",
+  "aliases": [
+   "snap down landing",
+   "snap downs"
+  ]
+ },
+ {
+  "name": "TRX Reverse Curl",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "forearms",
+   "biceps"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "instructions": [
+   "Hold the straps with palms down and lean back with straight arms.",
+   "Curl your hands toward your forehead, keeping your elbows still.",
+   "Lower back slowly."
+  ],
+  "aliases": [
+   "suspension reverse biceps curl",
+   "suspension reverse curl"
+  ]
+ },
+ {
+  "name": "TRX I Raise",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "traps",
+   "middle back",
+   "shoulders"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "instructions": [
+   "Hold the straps and lean back with straight arms in front of you.",
+   "Raise your arms straight overhead, pulling your body up.",
+   "Lower back slowly."
+  ],
+  "aliases": [
+   "suspension i raise",
+   "suspension i raise"
+  ]
+ },
+ {
+  "name": "TRX W Raise",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "middle back",
+   "traps"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "instructions": [
+   "Hold the straps and lean back with arms straight in front.",
+   "Pull your elbows down and back into a W shape, squeezing your shoulder blades.",
+   "Return slowly."
+  ],
+  "aliases": [
+   "suspension w fly",
+   "suspension w fly"
+  ]
+ },
+ {
+  "name": "TRX Single-Arm Curl",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "biceps"
+  ],
+  "secondary": [
+   "forearms",
+   "abdominals"
+  ],
+  "instructions": [
+   "Hold one strap with your palm up and lean back.",
+   "Curl your hand toward your forehead, keeping your elbow still.",
+   "Lower slowly. Switch arms after the set."
+  ],
+  "aliases": [
+   "suspension single arm biceps curl"
+  ]
+ },
+ {
+  "name": "TRX Squat Row",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes",
+   "middle back"
+  ],
+  "secondary": [
+   "lats",
+   "biceps",
+   "hamstrings"
+  ],
+  "instructions": [
+   "Hold the straps with straight arms and sit back into a squat.",
+   "Stand up and row the handles to your ribs at the same time.",
+   "Reach back out and sink into the next squat."
+  ],
+  "aliases": [
+   "suspension squat row"
+  ]
+ },
+ {
+  "name": "TRX Hip Hinge",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "hamstrings",
+   "glutes"
+  ],
+  "secondary": [
+   "lower back"
+  ],
+  "instructions": [
+   "Hold the straps at chest height with straight arms.",
+   "Push your hips back with a slight knee bend, letting your arms rise overhead.",
+   "Squeeze your glutes to stand back up."
+  ],
+  "aliases": [
+   "suspension assisted hip hinge"
+  ]
+ },
+ {
+  "name": "TRX Reverse Lunge",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Hold the straps at chest height.",
+   "Step one foot back and lower into a lunge, using the straps for balance.",
+   "Push through the front foot to stand. Alternate legs."
+  ],
+  "aliases": [
+   "suspension assisted reverse lunge"
+  ]
+ },
+ {
+  "name": "TRX Crossing Balance Lunge",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "quadriceps",
+   "abductors"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Hold the straps and stand on one leg.",
+   "Reach the free leg back and across behind you as you lower into a lunge.",
+   "Stand up and lift the knee. Switch legs after the set."
+  ],
+  "aliases": [
+   "suspension crossing balance lunge"
+  ]
+ },
+ {
+  "name": "TRX Split Fly",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "abdominals",
+   "shoulders"
+  ],
+  "instructions": [
+   "Hold the straps and lean forward with straight arms.",
+   "Open one arm up and the other down in a diagonal, lowering your chest.",
+   "Pull back to the start and switch directions."
+  ],
+  "aliases": [
+   "suspension split fly"
+  ]
+ },
+ {
+  "name": "TRX Single-Leg Chest Press",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "triceps"
+  ],
+  "secondary": [
+   "shoulders",
+   "abdominals"
+  ],
+  "instructions": [
+   "Face away from the anchor, hold the straps and lean forward on one leg.",
+   "Lower your chest between your hands.",
+   "Press back up. Switch legs halfway."
+  ],
+  "aliases": [
+   "suspension single leg chest press"
+  ]
+ },
+ {
+  "name": "TRX Clock Press",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "triceps"
+  ],
+  "secondary": [
+   "shoulders",
+   "abdominals"
+  ],
+  "instructions": [
+   "Face away from the anchor and lean into a chest press.",
+   "As you lower, open one arm out to the side like a clock hand.",
+   "Press back to the middle and switch arms."
+  ],
+  "aliases": [
+   "suspension clock press"
+  ]
+ },
+ {
+  "name": "TRX Kneeling Triceps Extension",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "triceps"
+  ],
+  "secondary": [
+   "abdominals"
+  ],
+  "instructions": [
+   "Kneel facing away from the anchor, holding the straps with straight arms.",
+   "Bend your elbows to lower your head between your hands.",
+   "Straighten your arms to push back up."
+  ],
+  "aliases": [
+   "suspension kneeling triceps extension"
+  ]
+ },
+ {
+  "name": "TRX Kneeling Rollout",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "abdominals"
+  ],
+  "secondary": [
+   "lats",
+   "triceps",
+   "shoulders"
+  ],
+  "instructions": [
+   "Kneel facing away from the anchor holding the straps with straight arms.",
+   "Lean forward and raise your arms overhead, keeping your body straight.",
+   "Pull back to the start with your abs."
+  ],
+  "aliases": [
+   "suspension kneeling rollout"
+  ]
+ },
+ {
+  "name": "TRX Single-Arm Chest Press",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "triceps"
+  ],
+  "secondary": [
+   "shoulders",
+   "abdominals"
+  ],
+  "instructions": [
+   "Face away from the anchor, holding one handle at your chest.",
+   "Lower your body toward the hand, without letting your hips twist.",
+   "Press back up. Switch arms after the set."
+  ],
+  "aliases": [
+   "suspension single arm chest press"
+  ]
+ },
+ {
+  "name": "TRX Chest Stretch",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "chest"
+  ],
+  "secondary": [
+   "shoulders"
+  ],
+  "instructions": [
+   "Face away from the anchor holding the straps with your arms out to the sides.",
+   "Step forward until you feel a stretch across your chest.",
+   "Hold and breathe."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "suspension chest stretch"
+  ]
+ },
+ {
+  "name": "TRX Pike Shoulder Press",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "shoulders",
+   "triceps"
+  ],
+  "secondary": [
+   "abdominals",
+   "traps"
+  ],
+  "instructions": [
+   "Put your feet in the straps and walk your hands back into a pike, hips high.",
+   "Bend your elbows to lower your head toward the floor.",
+   "Press back up."
+  ],
+  "aliases": [
+   "suspension inverted shoulder press"
+  ]
+ },
+ {
+  "name": "TRX Hamstring Stretch",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "hamstrings"
+  ],
+  "secondary": [
+   "calves"
+  ],
+  "instructions": [
+   "Lie on your back with one heel in a strap.",
+   "Keep that leg straight and let it rise until you feel your hamstring stretch.",
+   "Hold, then switch legs."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "suspension hamstring stretch"
+  ]
+ },
+ {
+  "name": "TRX Hip Flexor Stretch",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "quadriceps"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Kneel on one knee holding the straps for balance.",
+   "Squeeze the glute of the back leg and shift your hips forward.",
+   "Hold, then switch legs."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "suspension half kneeling hip flexor stretch"
+  ]
+ },
+ {
+  "name": "TRX Burpee",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "quadriceps",
+   "abdominals",
+   "glutes"
+  ],
+  "secondary": [
+   "chest",
+   "shoulders",
+   "triceps"
+  ],
+  "instructions": [
+   "Put one foot in the straps with your hands on the floor.",
+   "Drop your chest, push back up, and pull your knee in.",
+   "Stand and hop on the free leg, then repeat."
+  ],
+  "category": "plyometrics",
+  "aliases": [
+   "suspension burpee"
+  ]
+ },
+ {
+  "name": "Prone Press-Up",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "lower back"
+  ],
+  "secondary": [
+   "triceps",
+   "abdominals"
+  ],
+  "instructions": [
+   "Lie face down with your hands under your shoulders.",
+   "Press your upper body up while keeping your hips on the floor.",
+   "Hold briefly, then lower."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "prone press up spinal extension",
+   "mckenzie press up"
+  ]
+ },
+ {
+  "name": "Band Ankle Mobilization",
+  "equipment": "bands",
+  "mechanic": "isolation",
+  "primary": [
+   "calves"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Loop a band around the front of your ankle, anchored behind you.",
+   "In a half kneel, drive your front knee forward over your toes, heel down.",
+   "Rock in and out, then switch legs."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "banded ankle dorsiflexion mobilization",
+   "banded ankle mobility"
+  ]
+ },
+ {
+  "name": "Single Leg Balance",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "calves"
+  ],
+  "secondary": [
+   "abductors",
+   "abdominals"
+  ],
+  "instructions": [
+   "Stand on one leg with a soft knee.",
+   "Keep your hips level and hold.",
+   "Switch legs after the set time."
+  ],
+  "aliases": [
+   "one leg stand"
+  ]
+ },
+ {
+  "name": "Single-Leg Balance Reach",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "quadriceps",
+   "abductors"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Stand on one leg with a soft knee.",
+   "Reach the free foot forward, to the side, and back, tapping lightly each time.",
+   "Switch legs after the set."
+  ],
+  "aliases": [
+   "single leg balance reach",
+   "star excursion",
+   "y balance reach"
+  ]
+ },
+ {
+  "name": "Wall Chest Stretch",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "chest",
+   "shoulders"
+  ],
+  "secondary": [
+   "biceps"
+  ],
+  "instructions": [
+   "Place one palm on a wall at shoulder height, arm straight.",
+   "Turn your body away from the wall until you feel the stretch in your chest.",
+   "Hold, then switch sides."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "standing wall shoulder opening stretch"
+  ]
+ },
+ {
+  "name": "Spiderman Stretch",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "adductors"
+  ],
+  "secondary": [
+   "glutes",
+   "abdominals"
+  ],
+  "instructions": [
+   "Start in a push-up position.",
+   "Step one foot outside the hand and sink your hips.",
+   "Hold, then switch sides."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "spiderman lunge"
+  ]
+ },
+ {
+  "name": "Seated Pelvic Tilt",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "lower back",
+   "abdominals"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit on the front edge of a chair.",
+   "Tip your pelvis forward to arch your back, then roll it back to round.",
+   "Move slowly."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "seated pelvic tilt anterior posterior"
+  ]
+ },
+ {
+  "name": "Shoulder Rolls",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "traps",
+   "middle back"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Sit tall with your arms relaxed.",
+   "Roll your shoulders up, back and down, squeezing your shoulder blades together.",
+   "Repeat slowly."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "seated shoulder rolls scapular retraction",
+   "scapular retraction"
+  ]
+ },
+ {
+  "name": "Seated Thoracic Extension",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "middle back"
+  ],
+  "secondary": [
+   "chest",
+   "lower back"
+  ],
+  "instructions": [
+   "Sit tall with your hands behind your head.",
+   "Lift your chest and lean back over the chair back.",
+   "Return slowly."
+  ],
+  "category": "stretching",
+  "aliases": [
+   "seated thoracic extension chest opener",
+   "chair thoracic extension"
+  ]
+ },
+ {
+  "name": "Plate Neck Curl",
+  "equipment": "other",
+  "mechanic": "isolation",
+  "primary": [
+   "neck"
+  ],
+  "secondary": [],
+  "instructions": [
+   "Lie on your back on a bench with your head off the end and a light plate on your forehead.",
+   "Tuck your chin and curl your head up.",
+   "Lower slowly."
+  ],
+  "aliases": [
+   "neck curl",
+   "neck flexion"
+  ]
+ },
+ {
+  "name": "Hiking",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "calves",
+   "quadriceps",
+   "glutes"
+  ],
+  "secondary": [
+   "hamstrings"
+  ],
+  "instructions": [
+   "Walk on trails or hills at a steady pace.",
+   "Shorten your step on steep ground.",
+   "Keep a pace where you can still talk."
+  ],
+  "category": "cardio",
+  "aliases": [
+   "hike"
+  ]
+ },
+ {
+  "name": "Single-Leg Bound",
+  "equipment": "body only",
+  "mechanic": "compound",
+  "primary": [
+   "glutes",
+   "calves",
+   "quadriceps",
+   "hamstrings"
+  ],
+  "secondary": [
+   "abductors"
+  ],
+  "instructions": [
+   "Stand on one leg.",
+   "Jump forward off that leg as far as you can and land on the same leg.",
+   "Stick each landing, then repeat. Switch legs after the set."
+  ],
+  "category": "plyometrics",
+  "aliases": [
+   "single leg bound",
+   "single leg hops"
+  ]
+ },
+ {
+  "name": "Butterfly Stroke",
+  "equipment": "other",
+  "mechanic": "compound",
+  "primary": [
+   "lats",
+   "shoulders"
+  ],
+  "secondary": [
+   "chest",
+   "abdominals",
+   "triceps",
+   "lower back",
+   "glutes",
+   "quadriceps"
+  ],
+  "instructions": [
+   "Lie face down in the water with your arms forward.",
+   "Pull both arms down and back while you dolphin kick.",
+   "Recover the arms over the water and breathe forward."
+  ],
+  "category": "cardio",
+  "aliases": [
+   "butterfly swim",
+   "butterfly swimming"
+  ]
  }
 ]

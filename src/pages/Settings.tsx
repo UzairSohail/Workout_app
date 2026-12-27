@@ -244,7 +244,7 @@ export function SettingsPage() {
           </section>
         ))}
         <p className="muted small credit">
-          Exercise images and instructions from free-exercise-db (public domain). Some exercise names come from the wger list (wger.de). This app is free and has no ads.
+          Exercise images and instructions from free-exercise-db (public domain). Some exercise names come from the wger list (wger.de). 3D exercise motions from TalktoFit 3D Exercises by Mustafa Cihat Aykaş (MIT), gym machine models from gym3d (MIT). This app is free and has no ads.
         </p>
       </>
     );

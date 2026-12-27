@@ -175,6 +175,6 @@ describe('plan screenshot import', () => {
     expect(settlePick(all, 'Lat Pulldown', undefined, barbell, 'machine')).toBe(barbell);
     // No version with that equipment at all: the closest other one stands rather than nothing.
     const band = byId('Band_Good_Morning');
-    expect(settlePick(all, 'Dumbbell Good Morning', band, undefined)).toBe(band);
+    expect(settlePick(all, 'Kettlebell Good Morning', band, undefined)).toBe(band);
   });
 });
