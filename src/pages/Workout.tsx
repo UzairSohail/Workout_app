@@ -9,6 +9,7 @@ import { moveExercise } from '../logic/reorder';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, saveForLater } from '../db';
 import { ExerciseImage } from '../components/ExerciseImage';
+import { HowToSheet } from '../components/HowToSheet';
 import { ExercisePicker } from '../components/ExercisePicker';
 import { NumInput } from '../components/NumInput';
 import { RestTimer, startRest, stopRest } from '../components/RestTimer';
@@ -104,6 +105,7 @@ export function WorkoutPage() {
   const [swapIndex, setSwapIndex] = useState<number | null>(null);
   const [noteFor, setNoteFor] = useState<number | null>(null);
   const [historyOf, setHistoryOf] = useState<string | null>(null);
+  const [howTo, setHowTo] = useState<string | null>(null);
   /** Exercises the user opened or closed by hand, keyed by position and id so a reorder forgets them. */
   const [openOverride, setOpenOverride] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState<{ id: number; title: string; detail: string } | null>(null);
@@ -441,7 +443,9 @@ export function WorkoutPage() {
           <section key={ei} className={`card exercise ${inSuperset ? 'superset-start' : ''} ${afterSuperset ? 'superset-cont' : ''}`}>
             {inSuperset && !afterSuperset && <span className="superset-tag">Superset</span>}
             <div className="exercise-head">
-              <Link to={`/exercises/${le.exerciseId}`}><ExerciseImage exercise={ex} /></Link>
+              <button className="thumb-btn" onClick={() => setHowTo(le.exerciseId)} aria-label={`How to do ${exerciseName(byId, le.exerciseId)}`}>
+                <ExerciseImage exercise={ex} /><span className="thumb-play" aria-hidden="true">▶</span>
+              </button>
               <div className="grow">
                 {editing ? <strong>{exerciseName(byId, le.exerciseId)}</strong> : (
                   <button className="link ex-title" onClick={() => setOpen(false)} aria-label={`Collapse ${exerciseName(byId, le.exerciseId)}`}>{exerciseName(byId, le.exerciseId)}</button>
@@ -457,6 +461,7 @@ export function WorkoutPage() {
               <details className="menu">
                 <summary aria-label="Exercise options"><MoreIcon /></summary>
                 <div>
+                  <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setHowTo(le.exerciseId); }}>How to do it (3D)</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setHistoryOf(le.exerciseId); }}>History and records</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setSwapIndex(ei); }}>Swap exercise</button>
                   <button className="ghost" onClick={(ev) => { ev.currentTarget.closest('details')?.removeAttribute('open'); setBackupFor(ei); }}>{backup ? `Change backup (${backup.name})` : 'Set a backup exercise'}</button>
@@ -663,6 +668,7 @@ export function WorkoutPage() {
         <ReorderSheet exercises={w.exercises} byId={byId} onClose={() => setReordering(false)}
           onChange={(next) => mutate((d) => { d.exercises = next; })} />
       )}
+      {howTo && <HowToSheet exerciseId={howTo} onClose={() => setHowTo(null)} />}
       {historyOf && <ExerciseHistorySheet exerciseId={historyOf} excludeWorkoutId={w.id} onClose={() => setHistoryOf(null)} />}
       {sharing && <ShareWorkout workout={w} onClose={() => setSharing(false)} />}
       {picker && (
